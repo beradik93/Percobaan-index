@@ -5505,6 +5505,19 @@
             showToast(`Berhasil! ${formatRupiah(appState.modalLama)} masuk ke kolom Modal Lama. Modal Baru tidak diubah.`);
         }
 
+        function toggleArchiveMenu(id) {
+            const target = document.getElementById('archive-menu-' + id);
+            if (!target) return;
+            const wasOpen = !target.classList.contains('hidden');
+            document.querySelectorAll('[data-archive-menu]').forEach(menu => menu.classList.add('hidden'));
+            document.querySelectorAll('[aria-label="Menu tindakan arsip"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+            if (!wasOpen) {
+                target.classList.remove('hidden');
+                const trigger = target.parentElement.querySelector('[aria-label="Menu tindakan arsip"]');
+                if (trigger) trigger.setAttribute('aria-expanded', 'true');
+            }
+        }
+
         function renderModalArchivesList() {
             const box = document.getElementById('modal-archives-list');
             if (!box) return;
@@ -5545,12 +5558,18 @@
                                 <p class="text-[9px] text-slate-500">${escapeHtml(getArchiveDateLabel(archive.createdAt))} · ${formatRupiah(archive.assetBreakdown?.totalModal ?? archive.totalOld ?? 0)}</p>
                                 <p class="text-[9px] text-violet-700">${formatNumber(result.totalQty)} unit · ${formatNumber(result.productCount)} jenis produk</p>
                             </div>
-                            <div class="flex flex-wrap items-center justify-end gap-1 shrink-0">
-                                <button type="button" data-archive-action="open" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-violet-700 text-white text-[10px] font-extrabold">Buka</button>
-                                <button type="button" data-archive-action="receipts" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-emerald-700 text-white text-[10px] font-extrabold">Struk (${(archive.receiptBatches || []).length})</button>
-                                <button type="button" data-archive-action="download" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">File</button>
-                                <button type="button" data-archive-action="edit" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">Edit</button>
-                                <button type="button" data-archive-action="delete" data-archive-id="${archiveId}" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" data-archive-action="open" data-archive-id="${archiveId}" class="px-3 py-2 rounded-xl bg-violet-700 text-white text-[11px] font-extrabold">Buka</button>
+                                <div class="relative">
+                                    <button type="button" onclick="toggleArchiveMenu('${archiveId}')" aria-label="Menu tindakan arsip" aria-expanded="false" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xl font-black leading-none flex items-center justify-center">⋮</button>
+                                    <div id="archive-menu-${archiveId}" data-archive-menu="1" class="hidden absolute right-0 top-10 z-50 w-40 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5">
+                                        <button type="button" data-archive-action="receipts" data-archive-id="${archiveId}" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-emerald-800 hover:bg-emerald-50">🧾 Struk (${(archive.receiptBatches || []).length})</button>
+                                        <button type="button" data-archive-action="download" data-archive-id="${archiveId}" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50">📁 File</button>
+                                        <button type="button" data-archive-action="edit" data-archive-id="${archiveId}" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-amber-900 hover:bg-amber-50">✏️ Edit</button>
+                                        <div class="h-px bg-slate-100 my-1"></div>
+                                        <button type="button" data-archive-action="delete" data-archive-id="${archiveId}" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50">🗑️ Hapus</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         ${editor}${deleteConfirm}
@@ -5563,6 +5582,7 @@
                     if (!button || !box.contains(button)) return;
                     const id = button.getAttribute('data-archive-id');
                     const action = button.getAttribute('data-archive-action');
+                    document.querySelectorAll('[data-archive-menu]').forEach(menu => menu.classList.add('hidden'));
                     if (action === 'open') openSavedModalArchive(id);
                     else if (action === 'receipts') openArchivedReceipts(id);
                     else if (action === 'download') downloadSavedModalArchive(id);
