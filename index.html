@@ -1284,7 +1284,10 @@
                 <div id="edit-batch-items-list" class="space-y-2"></div>
                 <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2">
                     <div class="text-xs font-extrabold text-emerald-900">+ Tambahkan Produk</div>
-                    <select id="edit-batch-add-product" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white"></select>
+                    <input id="edit-batch-add-search" type="search" autocomplete="off" oninput="searchBatchAddProducts(this.value)" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-white" placeholder="Ketik nama produk untuk mencari...">
+                    <input type="hidden" id="edit-batch-add-product">
+                    <div id="edit-batch-add-results" class="max-h-40 overflow-y-auto space-y-1"></div>
+                    <div id="edit-batch-add-selected" class="hidden text-[11px] font-bold text-emerald-800 bg-white border border-emerald-200 rounded-lg p-2"></div>
                     <div class="grid grid-cols-2 gap-2"><input id="edit-batch-add-qty" type="number" min="0.01" step="any" value="1" class="border border-slate-300 rounded-lg p-2 text-xs" placeholder="Jumlah"><button type="button" onclick="addProductToBatchEditor()" class="rounded-lg bg-emerald-700 text-white text-xs font-extrabold">Tambahkan</button></div>
                 </div>
                 <div class="flex items-center justify-between rounded-xl bg-slate-900 text-white p-3"><span class="text-xs font-bold">Total Struk</span><strong id="edit-batch-items-total" class="text-sm text-amber-300">Rp 0</strong></div>
@@ -3052,8 +3055,11 @@
             editingBatchItemsId = id;
             editingBatchItemsDraft = JSON.parse(JSON.stringify(batch.itemsSnapshot || []));
             document.getElementById('edit-batch-items-id').value = id;
-            const select = document.getElementById('edit-batch-add-product');
-            select.innerHTML = '<option value="">Pilih produk dari katalog...</option>' + appState.items.map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i.name)} — ${formatRupiah(i.costPrice)}</option>`).join('');
+            document.getElementById('edit-batch-add-product').value = '';
+            document.getElementById('edit-batch-add-search').value = '';
+            document.getElementById('edit-batch-add-results').innerHTML = '<p class="text-[10px] text-slate-500 p-2">Ketik nama produk untuk menampilkan hasil pencarian.</p>';
+            document.getElementById('edit-batch-add-selected').classList.add('hidden');
+            document.getElementById('edit-batch-add-qty').value = '1';
             renderBatchItemsEditor();
             document.getElementById('modal-edit-batch-items').classList.remove('hidden');
         }
@@ -3085,16 +3091,44 @@
             renderBatchItemsEditor();
         }
 
+        function searchBatchAddProducts(query) {
+            const q = String(query || '').trim().toLowerCase();
+            const results = document.getElementById('edit-batch-add-results');
+            const selected = document.getElementById('edit-batch-add-selected');
+            document.getElementById('edit-batch-add-product').value = '';
+            selected.classList.add('hidden');
+            if (!q) { results.innerHTML = '<p class="text-[10px] text-slate-500 p-2">Ketik nama produk untuk menampilkan hasil pencarian.</p>'; return; }
+            const matches = appState.items.filter(i => String(i.name || '').toLowerCase().includes(q) || String(i.category || '').toLowerCase().includes(q) || String(i.kode || '').toLowerCase().includes(q)).slice(0, 30);
+            if (!matches.length) { results.innerHTML = '<p class="text-[10px] text-rose-600 p-2">Produk tidak ditemukan di katalog. Tambahkan dulu melalui menu Manajemen Barang.</p>'; return; }
+            results.innerHTML = matches.map(i => `<button type="button" onclick="selectBatchAddProduct('${String(i.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')" class="w-full text-left bg-white border border-slate-200 rounded-lg p-2 hover:bg-emerald-50"><span class="block text-xs font-bold text-slate-800">${escapeHtml(i.name)}</span><span class="block text-[10px] text-slate-500">${escapeHtml(i.category || 'Lainnya')} · ${formatRupiah(i.costPrice)} / ${escapeHtml(i.unit || 'pcs')}</span></button>`).join('');
+        }
+
+        function selectBatchAddProduct(id) {
+            const item = appState.items.find(i => String(i.id) === String(id));
+            if (!item) return;
+            document.getElementById('edit-batch-add-product').value = item.id;
+            document.getElementById('edit-batch-add-search').value = item.name;
+            document.getElementById('edit-batch-add-results').innerHTML = '';
+            const selected = document.getElementById('edit-batch-add-selected');
+            selected.textContent = `Dipilih: ${item.name} — ${formatRupiah(item.costPrice)} / ${item.unit || 'pcs'}`;
+            selected.classList.remove('hidden');
+        }
+
         function addProductToBatchEditor() {
             const batch = appState.batches.find(b => b.id === editingBatchItemsId);
             const id = document.getElementById('edit-batch-add-product').value;
             const qty = Number(document.getElementById('edit-batch-add-qty').value);
-            const item = appState.items.find(i => i.id === id);
-            if (!batch || !item || !(qty > 0)) { showToast('Pilih produk dan isi jumlah yang benar.'); return; }
-            const existing = editingBatchItemsDraft.find(x => x.productId === item.id);
+            const item = appState.items.find(i => String(i.id) === String(id));
+            if (!batch || !item || !(qty > 0)) { showToast('Cari lalu pilih produk dari hasil pencarian, dan isi jumlah yang benar.'); return; }
+            const existing = editingBatchItemsDraft.find(x => String(x.productId) === String(item.id));
             if (existing) existing.qty = (Number(existing.qty)||0) + qty;
             else editingBatchItemsDraft.push({productId:item.id, productCode:item.kode||'', name:item.name, category:item.category||'Lainnya', unit:item.unit||'pcs', qty, costPrice:Number(item.costPrice)||0, subtotal:Math.round(qty*(Number(item.costPrice)||0))});
             renderBatchItemsEditor();
+            document.getElementById('edit-batch-add-product').value = '';
+            document.getElementById('edit-batch-add-search').value = '';
+            document.getElementById('edit-batch-add-selected').classList.add('hidden');
+            document.getElementById('edit-batch-add-results').innerHTML = '<p class="text-[10px] text-slate-500 p-2">Ketik nama produk untuk mencari produk berikutnya.</p>';
+            document.getElementById('edit-batch-add-qty').value = '1';
             showToast('Produk ditambahkan ke struk. Jangan lupa Simpan Perubahan.');
         }
 
