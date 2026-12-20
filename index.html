@@ -2463,6 +2463,7 @@
                             <button type="button" onclick="toggleBatchMenu('${escapeHtml(b.id)}')" aria-label="Menu tindakan struk" aria-expanded="false" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xl font-black leading-none flex items-center justify-center cursor-pointer">⋮</button>
                             <div id="batch-menu-${escapeHtml(b.id)}" data-batch-menu="1" class="hidden absolute right-0 top-10 z-50 w-40 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5">
                                 <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); openBatchPrint('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-emerald-800 hover:bg-emerald-50">🖨️ Cetak Ulang</button>
+                                <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); shareSingleBatch('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-sky-800 hover:bg-sky-50">📤 Bagikan Struk Ini</button>
                                 <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); openEditBatchItemsModal('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-amber-900 hover:bg-amber-50">✏️ Lanjut/Edit</button>
                                 <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); openEditBatchModal('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50">🏷️ Ubah Nama</button>
                                 <div class="h-px bg-slate-100 my-1"></div>
@@ -2472,6 +2473,48 @@
                     </div>
                 </div>
             `).join('');
+        }
+
+        async function shareSingleBatch(id) {
+            const batch = appState.batches.find(b => String(b.id) === String(id));
+            if (!batch) {
+                showToast('Struk tidak ditemukan.');
+                return;
+            }
+            const items = Array.isArray(batch.itemsSnapshot) ? batch.itemsSnapshot : [];
+            const lines = [];
+            lines.push(`*${LOCKED_APP_TITLE.toUpperCase()}*`);
+            lines.push(`_${LOCKED_APP_CREATOR}_`);
+            lines.push(`*${batch.label || 'Struk Barang'}*`);
+            lines.push(`Waktu: ${batch.time || new Date().toLocaleString('id-ID')}`);
+            lines.push('------------------------');
+            if (items.length) {
+                items.forEach((item, index) => {
+                    const qty = Number(item.qty) || 0;
+                    const price = Number(item.costPrice) || 0;
+                    const subtotal = Number(item.subtotal);
+                    const total = Number.isFinite(subtotal) ? subtotal : Math.round(qty * price);
+                    lines.push(`${index + 1}. ${item.name || 'Produk'} `);
+                    lines.push(`   ${formatDots(qty)} ${item.unit || 'pcs'} x ${formatRupiah(price)} = ${formatRupiah(total)}`);
+                });
+            } else {
+                lines.push('Rincian barang tidak tersedia pada struk ini.');
+            }
+            lines.push('------------------------');
+            lines.push(`*TOTAL STRUK: ${formatRupiah(batch.amount)}*`);
+            lines.push('Terima kasih.');
+            const receiptText = lines.join('\n');
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: `Struk ${batch.label || ''}`, text: receiptText });
+                    showToast('Struk berhasil dibagikan.');
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+            shareToWhatsApp(receiptText, 'Membuka WhatsApp untuk membagikan struk ini...');
         }
 
         function toggleBatchMenu(id) {
