@@ -2444,7 +2444,7 @@
             }
 
             listEl.innerHTML = appState.batches.map((b, idx) => `
-                <div class="bg-white border border-sky-200 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+                <div class="bg-white border border-sky-200 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 relative overflow-visible">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
                             <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-900">#${idx + 1}</span>
@@ -2452,15 +2452,39 @@
                         </div>
                         <span class="block text-[10px] text-slate-500 mt-0.5">${b.itemCount || 0} jenis barang &bull; Jam ${escapeHtml(b.time || '-')}</span>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <strong class="text-xs font-extrabold text-sky-900 mr-1">${formatRupiah(b.amount)}</strong>
-                        <button type="button" onclick="openBatchPrint('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-extrabold cursor-pointer">Cetak Ulang</button>
-                        <button type="button" onclick="openEditBatchItemsModal('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold cursor-pointer">Lanjut/Edit</button>
-                        <button type="button" onclick="openEditBatchModal('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">Nama</button>
-                        <button type="button" onclick="deleteBatch('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer">Hapus</button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <strong class="text-xs font-extrabold text-sky-900">${formatRupiah(b.amount)}</strong>
+                        <div class="relative">
+                            <button type="button" onclick="toggleBatchMenu('${escapeHtml(b.id)}')" aria-label="Menu tindakan struk" aria-expanded="false" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xl font-black leading-none flex items-center justify-center cursor-pointer">⋮</button>
+                            <div id="batch-menu-${escapeHtml(b.id)}" data-batch-menu="1" class="hidden absolute right-0 top-10 z-50 w-40 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5">
+                                <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); openBatchPrint('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-emerald-800 hover:bg-emerald-50">🖨️ Cetak Ulang</button>
+                                <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); openEditBatchItemsModal('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-amber-900 hover:bg-amber-50">✏️ Lanjut/Edit</button>
+                                <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); openEditBatchModal('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50">🏷️ Ubah Nama</button>
+                                <div class="h-px bg-slate-100 my-1"></div>
+                                <button type="button" onclick="closeBatchMenu('${escapeHtml(b.id)}'); deleteBatch('${escapeHtml(b.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50">🗑️ Hapus</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             `).join('');
+        }
+
+        function toggleBatchMenu(id) {
+            const target = document.getElementById('batch-menu-' + id);
+            if (!target) return;
+            const wasOpen = !target.classList.contains('hidden');
+            document.querySelectorAll('[data-batch-menu]').forEach(menu => menu.classList.add('hidden'));
+            document.querySelectorAll('[aria-label="Menu tindakan struk"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+            if (!wasOpen) {
+                target.classList.remove('hidden');
+                const trigger = target.parentElement.querySelector('[aria-label="Menu tindakan struk"]');
+                if (trigger) trigger.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        function closeBatchMenu(id) {
+            const target = document.getElementById('batch-menu-' + id);
+            if (target) target.classList.add('hidden');
         }
 
         function deleteBatch(id) {
