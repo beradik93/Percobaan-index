@@ -868,6 +868,30 @@
             </form>
 
             <section class="px-5 pb-5 space-y-3">
+                <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-emerald-950">🧾 Riwayat Cetak Struk</h4>
+                            <p class="text-[10px] text-emerald-800">Dipisahkan per tanggal. Pilih tanggal hijau untuk melihat struk.</p>
+                        </div>
+                        <span id="receipt-history-count" class="rounded-full bg-white px-2 py-1 text-[10px] font-extrabold text-emerald-800">0 struk</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" onclick="changeReceiptHistoryMonth(-1)" class="px-3 py-2 rounded-lg bg-white border border-emerald-200 font-black text-sm">‹</button>
+                        <strong id="receipt-history-month-label" class="text-xs font-extrabold text-emerald-950">Bulan Tahun</strong>
+                        <button type="button" onclick="changeReceiptHistoryMonth(1)" class="px-3 py-2 rounded-lg bg-white border border-emerald-200 font-black text-sm">›</button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500">
+                        <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+                    </div>
+                    <div id="receipt-history-calendar" class="grid grid-cols-7 gap-1"></div>
+                    <div class="flex items-center gap-2 text-[10px] text-emerald-900">
+                        <span class="inline-block w-3 h-3 rounded bg-emerald-600"></span>
+                        <span>Tanggal hijau = ada riwayat cetak</span>
+                    </div>
+                    <div id="receipt-history-selected-label" class="text-xs font-extrabold text-slate-800">Pilih tanggal pada kalender</div>
+                    <div id="receipt-history-list" class="space-y-2"></div>
+                </div>
                 <div class="rounded-2xl border border-rose-200 bg-rose-50 p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <div>
@@ -1197,14 +1221,6 @@
                     </div>
                 </div>
 
-
-                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
-                    <p class="text-xs font-extrabold text-emerald-950">Muat Ulang 60+ Produk Bawaan Warung Madura</p>
-                    <p class="text-[11px] text-emerald-800">Berisi sembako, rokok, minuman, kebutuhan harian, dan obat bijian per butir/tablet/sachet.</p>
-                    <button type="button" onclick="loadDefault60Items()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer">
-                        Muat 60+ Produk Bawaan
-                    </button>
-                </div>
 
                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
                     <p class="text-xs font-extrabold text-amber-950">Install Jadi Aplikasi di Android &amp; iOS (Gratis &amp; Offline)</p>
@@ -1537,68 +1553,8 @@
             return hasil;
         }
 
-        const INITIAL_ITEMS = [
-            { id: 'wm-01', name: 'Beras Premium (per Kg)', category: 'Sembako', unit: 'kg', costPrice: 13500, qty: 0 },
-            { id: 'wm-02', name: 'Beras Medium 5 Kg', category: 'Sembako', unit: 'karung', costPrice: 64000, qty: 0 },
-            { id: 'wm-03', name: 'Gula Pasir Curah/Kemasan (1 Kg)', category: 'Sembako', unit: 'kg', costPrice: 16500, qty: 0 },
-            { id: 'wm-04', name: 'Minyak Goreng Kita 1 Liter', category: 'Sembako', unit: 'pcs', costPrice: 15500, qty: 0 },
-            { id: 'wm-05', name: 'Minyak Goreng Bimoli 2 Liter', category: 'Sembako', unit: 'pcs', costPrice: 35000, qty: 0 },
-            { id: 'wm-06', name: 'Telur Ayam Negeri (per Kg)', category: 'Sembako', unit: 'kg', costPrice: 26500, qty: 0 },
-            { id: 'wm-07', name: 'Tepung Terigu Segitiga Biru 1 Kg', category: 'Sembako', unit: 'pcs', costPrice: 11500, qty: 0 },
-            { id: 'wm-08', name: 'Indomie Goreng Original', category: 'Sembako', unit: 'pcs', costPrice: 2850, qty: 0 },
-            { id: 'wm-09', name: 'Indomie Soto / Ayam Bawang', category: 'Sembako', unit: 'pcs', costPrice: 2750, qty: 0 },
-            { id: 'wm-10', name: 'Mie Sedaap Goreng', category: 'Sembako', unit: 'pcs', costPrice: 2800, qty: 0 },
-            { id: 'wm-11', name: 'Kecap Manis Bango 210ml', category: 'Sembako', unit: 'pcs', costPrice: 10500, qty: 0 },
-            { id: 'wm-12', name: 'Garam Dapur Halus 250g', category: 'Sembako', unit: 'pcs', costPrice: 2500, qty: 0 },
-            { id: 'wm-13', name: 'Gas LPG 3 Kg (Isi)', category: 'Sembako', unit: 'pcs', costPrice: 18500, qty: 0 },
-            { id: 'wm-14', name: 'Gudang Garam Surya 16', category: 'Rokok', unit: 'bungkus', costPrice: 33500, qty: 0 },
-            { id: 'wm-15', name: 'Gudang Garam Surya 12', category: 'Rokok', unit: 'bungkus', costPrice: 25000, qty: 0 },
-            { id: 'wm-16', name: 'Djarum Super 12', category: 'Rokok', unit: 'bungkus', costPrice: 24500, qty: 0 },
-            { id: 'wm-17', name: 'Djarum Coklat 12', category: 'Rokok', unit: 'bungkus', costPrice: 16500, qty: 0 },
-            { id: 'wm-18', name: 'Sampoerna Mild 16', category: 'Rokok', unit: 'bungkus', costPrice: 33000, qty: 0 },
-            { id: 'wm-19', name: 'LA Bold 20', category: 'Rokok', unit: 'bungkus', costPrice: 33500, qty: 0 },
-            { id: 'wm-20', name: 'Dji Sam Soe Kretek 12', category: 'Rokok', unit: 'bungkus', costPrice: 20500, qty: 0 },
-            { id: 'wm-21', name: 'Dji Sam Soe Magnum Mild 16', category: 'Rokok', unit: 'bungkus', costPrice: 27000, qty: 0 },
-            { id: 'wm-22', name: 'Marlboro Merah 20', category: 'Rokok', unit: 'bungkus', costPrice: 43000, qty: 0 },
-            { id: 'wm-23', name: 'Esse Change Juicy 20', category: 'Rokok', unit: 'bungkus', costPrice: 38000, qty: 0 },
-            { id: 'wm-24', name: 'Camel Ungu / Option 20', category: 'Rokok', unit: 'bungkus', costPrice: 30500, qty: 0 },
-            { id: 'wm-25', name: 'Rokok Ketengan (Batangan)', category: 'Rokok', unit: 'pcs', costPrice: 2000, qty: 0 },
-            { id: 'wm-26', name: 'Bodrex Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 450, qty: 0 },
-            { id: 'wm-27', name: 'Paramex Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 650, qty: 0 },
-            { id: 'wm-28', name: 'Oskadon Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 550, qty: 0 },
-            { id: 'wm-29', name: 'Panadol Biru (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 1200, qty: 0 },
-            { id: 'wm-30', name: 'Panadol Extra Merah (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 1350, qty: 0 },
-            { id: 'wm-31', name: 'Promag Tablet Kunyah (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 750, qty: 0 },
-            { id: 'wm-32', name: 'Mylanta Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 850, qty: 0 },
-            { id: 'wm-33', name: 'Entrostop Diare (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 800, qty: 0 },
-            { id: 'wm-34', name: 'Diatabs Tablet (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 700, qty: 0 },
-            { id: 'wm-35', name: 'Mixagrip Flu (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 750, qty: 0 },
-            { id: 'wm-36', name: 'Neozep Forte (Bijian)', category: 'Obat Bijian', unit: 'butir', costPrice: 800, qty: 0 },
-            { id: 'wm-37', name: 'Tolak Angin Cair (Sachet)', category: 'Obat Bijian', unit: 'sachet', costPrice: 3600, qty: 0 },
-            { id: 'wm-38', name: 'Antangin JRG Cair (Sachet)', category: 'Obat Bijian', unit: 'sachet', costPrice: 3200, qty: 0 },
-            { id: 'wm-39', name: 'Air Mineral Galon Isi Ulang', category: 'Minuman', unit: 'pcs', costPrice: 5000, qty: 0 },
-            { id: 'wm-40', name: 'Aqua Galon Asli (Isi)', category: 'Minuman', unit: 'pcs', costPrice: 19500, qty: 0 },
-            { id: 'wm-41', name: 'Le Minerale 600ml', category: 'Minuman', unit: 'botol', costPrice: 2800, qty: 0 },
-            { id: 'wm-42', name: 'Aqua Botol 600ml', category: 'Minuman', unit: 'botol', costPrice: 3000, qty: 0 },
-            { id: 'wm-43', name: 'Teh Pucuk Harum 350ml', category: 'Minuman', unit: 'botol', costPrice: 2900, qty: 0 },
-            { id: 'wm-44', name: 'Floridina Orange 350ml', category: 'Minuman', unit: 'botol', costPrice: 2700, qty: 0 },
-            { id: 'wm-45', name: 'Golda Coffee Dolce Latte', category: 'Minuman', unit: 'botol', costPrice: 2700, qty: 0 },
-            { id: 'wm-46', name: 'Kopi Kapal Api Special Mix (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1450, qty: 0 },
-            { id: 'wm-47', name: 'Kopi ABC Susu (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1500, qty: 0 },
-            { id: 'wm-48', name: 'Kopi Good Day Mocacinno (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1400, qty: 0 },
-            { id: 'wm-49', name: 'Susu Kental Manis Frisian Flag (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1650, qty: 0 },
-            { id: 'wm-50', name: 'Energen Coklat / Vanila (Sachet)', category: 'Minuman', unit: 'sachet', costPrice: 1850, qty: 0 },
-            { id: 'wm-51', name: 'Sabun Mandi Lifebuoy Batang', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 3800, qty: 0 },
-            { id: 'wm-52', name: 'Shampo Sunsilk / Clear (Sachet)', category: 'Kebutuhan Harian', unit: 'sachet', costPrice: 900, qty: 0 },
-            { id: 'wm-53', name: 'Pasta Gigi Pepsodent 75g', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 4800, qty: 0 },
-            { id: 'wm-54', name: 'Deterjen Rinso Anti Noda (Sachet)', category: 'Kebutuhan Harian', unit: 'sachet', costPrice: 950, qty: 0 },
-            { id: 'wm-55', name: 'Sabun Cuci Piring Sunlight 90ml', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 1900, qty: 0 },
-            { id: 'wm-56', name: 'Pembalut Charm Body Fit (Sachet)', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 1500, qty: 0 },
-            { id: 'wm-57', name: 'Obat Nyamuk Bakar Kingkong (Dus)', category: 'Kebutuhan Harian', unit: 'dus', costPrice: 3500, qty: 0 },
-            { id: 'wm-58', name: 'Tisu Wajah Paseo / Nice 180s', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 7500, qty: 0 },
-            { id: 'wm-59', name: 'Korek Api Gas Tokai', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 2200, qty: 0 },
-            { id: 'wm-60', name: 'Sandal Jepit Swallow', category: 'Kebutuhan Harian', unit: 'pcs', costPrice: 11500, qty: 0 }
-        ];
+        // Produk bawaan dinonaktifkan: katalog awal sengaja kosong.
+        const INITIAL_ITEMS = [];
 
         const CATEGORIES = ['Semua', 'Sembako', 'Rokok', 'Minuman', 'Obat Bijian', 'Kebutuhan Harian', 'Lainnya'];
         const STANDARD_WARUNG_UNITS = ['pcs', 'bungkus', 'butir', 'slop', 'sachet', 'botol', 'renceng', 'kg', 'karung', 'dus', 'pak'];
@@ -1626,6 +1582,7 @@
             shiftTo: '',
             modalArchives: [],
             deletedItems: [],
+            receiptPrintHistory: [],
             modalTransactions: []
         };
 
@@ -1637,6 +1594,11 @@
         let currentMainTab = 'items';
         let reprintBatchId = null;
         let archivedPrintBatchOverride = null;
+        let receiptHistoryPrintOverride = null;
+        let receiptHistorySourceRecord = null;
+        let receiptHistoryViewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        let receiptHistorySelectedDate = localDateKey(new Date());
+        let receiptHistoryBrowserPending = false;
         let archivedReceiptArchiveId = null;
         let archivedReceiptEditId = null;
         let archivedReceiptDraft = [];
@@ -1750,10 +1712,12 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    const loadedItems = Array.isArray(parsed.items) && parsed.items.length > 0
-                        ? parsed.items
-                        : JSON.parse(JSON.stringify(INITIAL_ITEMS));
-                    appState.items = rapikanDanDeduplikasiDaftar(loadedItems);
+                    const loadedItems = Array.isArray(parsed.items) ? parsed.items : [];
+                    // Hapus hanya ID katalog contoh bawaan lama (wm-01 s.d. wm-60).
+                    // Produk manual/import milik pengguna tetap dipertahankan.
+                    appState.items = rapikanDanDeduplikasiDaftar(
+                        loadedItems.filter(item => !/^wm-\d{2}$/.test(String(item?.id || '')))
+                    );
                     appState.items.forEach(ensureItemPriceMetadata);
                     appState.modalLama = Number(parsed.modalLama) || 0;
                     appState.manualModalBaru = parsed.manualModalBaru !== null && parsed.manualModalBaru !== undefined
@@ -1774,14 +1738,19 @@
                     appState.shiftTo = parsed.shiftTo || '';
                     appState.modalArchives = Array.isArray(parsed.modalArchives) ? parsed.modalArchives : [];
                     appState.deletedItems = Array.isArray(parsed.deletedItems) ? parsed.deletedItems : [];
+                    appState.receiptPrintHistory = Array.isArray(parsed.receiptPrintHistory) ? parsed.receiptPrintHistory : [];
+                    // Simpan migrasi agar produk bawaan lama tidak muncul kembali.
+                    if (appState.items.length !== loadedItems.length) saveState();
                 } else {
-                    appState.items = rapikanDanDeduplikasiDaftar(JSON.parse(JSON.stringify(INITIAL_ITEMS)));
+                    appState.items = [];
                     appState.deletedItems = [];
+                    appState.receiptPrintHistory = [];
                     saveState();
                 }
             } catch (e) {
-                appState.items = rapikanDanDeduplikasiDaftar(JSON.parse(JSON.stringify(INITIAL_ITEMS)));
+                appState.items = [];
                 appState.deletedItems = [];
+                appState.receiptPrintHistory = [];
             }
             purgeExpiredDeletedItems();
         }
@@ -3352,6 +3321,130 @@
             showToast(`"${restored.name}" berhasil dipulihkan.`);
         }
 
+
+        function localDateKey(dateValue) {
+            const d = dateValue instanceof Date ? dateValue : new Date(dateValue || Date.now());
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function getReceiptHistoryTotal(mode, batch) {
+            if (mode === 'batch' && batch) return Number(batch.amount) || 0;
+            if (mode === 'barang') return getActiveRackTotal();
+            if (mode === 'gabungan') return getGrandBarangTotal();
+            if (mode === 'adu') return getTotalAsetGabungan();
+            return 0;
+        }
+
+        function savePrintedReceiptHistory(text, mode, batchOverride = null) {
+            const source = receiptHistorySourceRecord;
+            const batch = batchOverride || archivedPrintBatchOverride ||
+                (source?.batch ? source.batch :
+                (reprintBatchId ? appState.batches.find(x => String(x.id) === String(reprintBatchId)) : null));
+            const effectiveMode = source?.mode || mode || 'barang';
+            const now = new Date();
+            const record = {
+                id: `print-${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
+                timestamp: now.toISOString(),
+                date: localDateKey(now),
+                mode: effectiveMode,
+                label: source?.label || (effectiveMode === 'batch' ? (batch?.label || 'Struk Barang') :
+                       effectiveMode === 'adu' ? 'Struk Adu Modal' :
+                       effectiveMode === 'gabungan' ? 'Struk Gabungan' : (document.getElementById('print-rack-name')?.value || appState.activeRackLabel || 'Struk Barang')),
+                total: source ? (Number(source.total) || 0) : getReceiptHistoryTotal(effectiveMode, batch),
+                text: String(text || ''),
+                batch: batch ? JSON.parse(JSON.stringify(batch)) : null
+            };
+            receiptHistorySourceRecord = null;
+            if (!Array.isArray(appState.receiptPrintHistory)) appState.receiptPrintHistory = [];
+            appState.receiptPrintHistory.unshift(record);
+            saveState();
+            renderReceiptHistoryCalendar();
+            return record;
+        }
+
+        function renderReceiptHistoryCalendar() {
+            const calendar = document.getElementById('receipt-history-calendar');
+            if (!calendar) return;
+            const label = document.getElementById('receipt-history-month-label');
+            const month = new Date(receiptHistoryViewMonth.getFullYear(), receiptHistoryViewMonth.getMonth(), 1);
+            if (label) label.textContent = month.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            const year = month.getFullYear(), monthIndex = month.getMonth();
+            const firstDay = new Date(year, monthIndex, 1).getDay();
+            const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+            const datesWithHistory = new Set((appState.receiptPrintHistory || []).map(x => x.date || localDateKey(x.timestamp)));
+            let cells = '';
+            for (let i = 0; i < firstDay; i++) cells += '<span class="h-9"></span>';
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = `${year}-${String(monthIndex + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                const has = datesWithHistory.has(date);
+                const selected = receiptHistorySelectedDate === date;
+                cells += `<button type="button" onclick="selectReceiptHistoryDate('${date}')" class="h-9 rounded-lg text-xs font-extrabold border ${has ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-400 border-slate-100'} ${selected ? 'ring-2 ring-amber-400 ring-offset-1' : ''}">${day}</button>`;
+            }
+            calendar.innerHTML = cells;
+            const count = (appState.receiptPrintHistory || []).length;
+            const countEl = document.getElementById('receipt-history-count');
+            if (countEl) countEl.textContent = `${count} struk`;
+            renderReceiptHistoryList();
+        }
+
+        function changeReceiptHistoryMonth(delta) {
+            receiptHistoryViewMonth = new Date(receiptHistoryViewMonth.getFullYear(), receiptHistoryViewMonth.getMonth() + Number(delta || 0), 1);
+            renderReceiptHistoryCalendar();
+        }
+
+        function selectReceiptHistoryDate(date) {
+            receiptHistorySelectedDate = date;
+            const [y,m] = date.split('-').map(Number);
+            receiptHistoryViewMonth = new Date(y, m - 1, 1);
+            renderReceiptHistoryCalendar();
+        }
+
+        function renderReceiptHistoryList() {
+            const host = document.getElementById('receipt-history-list');
+            if (!host) return;
+            const title = document.getElementById('receipt-history-selected-label');
+            if (title) title.textContent = new Date(`${receiptHistorySelectedDate}T12:00:00`).toLocaleDateString('id-ID', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+            const rows = (appState.receiptPrintHistory || [])
+                .filter(x => (x.date || localDateKey(x.timestamp)) === receiptHistorySelectedDate)
+                .sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+            host.innerHTML = rows.length ? rows.map((x) => `
+                <div class="rounded-xl border border-emerald-100 bg-white p-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <b class="block text-xs text-slate-900">${escapeHtml(x.label || 'Struk')}</b>
+                            <span class="text-[10px] text-slate-500">${new Date(x.timestamp).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} · ${escapeHtml(x.mode || '')}</span>
+                        </div>
+                        <b class="text-xs text-emerald-700 shrink-0">${formatRupiah(x.total || 0)}</b>
+                    </div>
+                    <div class="flex gap-2 mt-2">
+                        <button type="button" onclick="viewReceiptHistoryItem('${escapeHtml(String(x.id))}')" class="flex-1 rounded-lg bg-slate-100 py-2 text-[10px] font-extrabold text-slate-700">Lihat</button>
+                        <button type="button" onclick="reprintReceiptHistoryItem('${escapeHtml(String(x.id))}')" class="flex-1 rounded-lg bg-sky-700 py-2 text-[10px] font-extrabold text-white">Cetak Ulang</button>
+                    </div>
+                </div>`).join('') : '<p class="rounded-xl bg-white p-3 text-[11px] text-slate-500">Belum ada struk yang dicetak pada tanggal ini.</p>';
+        }
+
+        function viewReceiptHistoryItem(id) {
+            const x = (appState.receiptPrintHistory || []).find(r => String(r.id) === String(id));
+            if (!x) return showToast('Riwayat struk tidak ditemukan.');
+            alert(`${x.label || 'Struk'}\\n${new Date(x.timestamp).toLocaleString('id-ID')}\\n${formatRupiah(x.total || 0)}\\n\\n${x.text || ''}`);
+        }
+
+        function reprintReceiptHistoryItem(id) {
+            const x = (appState.receiptPrintHistory || []).find(r => String(r.id) === String(id));
+            if (!x || !x.text) return showToast('Isi struk tidak tersedia untuk dicetak ulang.');
+            receiptHistoryPrintOverride = x.text;
+            receiptHistorySourceRecord = x;
+            archivedPrintBatchOverride = null;
+            reprintBatchId = `history-${x.id}`;
+            openPrintModal('batch');
+            const rack = document.getElementById('print-rack-name');
+            if (rack) rack.value = x.label || 'Riwayat Struk';
+            refreshReceiptPreview();
+        }
+
         function openProfileModal() {
             document.getElementById('prof-address').value = appState.warungAddress || '';
             document.getElementById('prof-phone').value = appState.warungPhone || '';
@@ -3362,6 +3455,7 @@
             const trashSearch = document.getElementById('deleted-items-search');
             if (trashSearch) trashSearch.value = '';
             renderDeletedItemsList();
+            renderReceiptHistoryCalendar();
         }
 
         function closeProfileModal() {
@@ -3653,6 +3747,7 @@
         }
 
         function buildThermalReceiptText() {
+            if (receiptHistoryPrintOverride) return receiptHistoryPrintOverride;
             const mode = document.getElementById('print-receipt-mode')?.value || 'barang';
             const width = parseInt(document.getElementById('print-paper-width')?.value || '32', 10);
             const rackName = (document.getElementById('print-rack-name')?.value || appState.activeRackLabel || 'Rak Barang').trim();
@@ -3790,9 +3885,12 @@
         function closePrintModal() {
             const returningFromArchivedReceipt = !!archivedPrintBatchOverride;
             document.getElementById('modal-print').classList.add('hidden');
+            receiptHistoryPrintOverride = null;
+            receiptHistorySourceRecord = null;
             if (document.getElementById('print-receipt-mode')?.value === 'batch') {
                 reprintBatchId = null;
                 archivedPrintBatchOverride = null;
+                receiptHistoryPrintOverride = null;
             }
             // Setelah layar cetak ditutup, kembalikan rincian struk arsip.
             // Saat layar cetak terbuka, modal rincian disembunyikan agar tidak bertumpuk.
@@ -3888,8 +3986,14 @@
 
         function printViaBrowser() {
             const modeBeforePrint = document.getElementById('print-receipt-mode')?.value || 'barang';
+            const receiptText = buildThermalReceiptText();
+            receiptHistoryBrowserPending = true;
             const onAfterPrint = () => {
                 window.removeEventListener('afterprint', onAfterPrint);
+                if (receiptHistoryBrowserPending) {
+                    receiptHistoryBrowserPending = false;
+                    savePrintedReceiptHistory(receiptText, modeBeforePrint);
+                }
                 finishReceiptAndReturnToMenu1();
             };
             window.addEventListener('afterprint', onAfterPrint);
@@ -3898,6 +4002,10 @@
             setTimeout(() => {
                 if (!document.getElementById('modal-print')?.classList.contains('hidden')) {
                     window.removeEventListener('afterprint', onAfterPrint);
+                    if (receiptHistoryBrowserPending) {
+                        receiptHistoryBrowserPending = false;
+                        savePrintedReceiptHistory(receiptText, modeBeforePrint);
+                    }
                     finishReceiptAndReturnToMenu1();
                 }
             }, 1000);
@@ -3956,6 +4064,8 @@
             if (statusEl) statusEl.textContent = 'Mengirim struk ke printer...';
             const res = window.AndroidBtPrinter.printText(mac, text);
             if (res === 'OK') {
+                const printedMode = document.getElementById('print-receipt-mode')?.value || 'barang';
+                savePrintedReceiptHistory(text, printedMode);
                 if (statusEl) statusEl.textContent = 'Berhasil dicetak via Bluetooth Android!';
                 finishReceiptAndReturnToMenu1();
                 showToast('Struk berhasil dicetak dan disimpan ke Menu 2!');
@@ -4978,6 +5088,7 @@
 
             Object.values(remoteMap).forEach(remote => {
                 if (!remote || !remote.name) return;
+                if (/^wm-\d{2}$/.test(String(remote.id || ''))) return;
                 const remoteKey = normalisasiNamaProduk(remote.name);
                 const localIdx = appState.items.findIndex(
                     i => i.id === remote.id || normalisasiNamaProduk(i.name) === remoteKey
@@ -5790,22 +5901,7 @@
         }
 
         function loadDefault60Items() {
-            const existingKeys = new Set(appState.items.map(i => normalisasiNamaProduk(i.name)));
-            let added = 0;
-            INITIAL_ITEMS.forEach(def => {
-                if (!existingKeys.has(normalisasiNamaProduk(def.name))) {
-                    appState.items.push({
-                        ...JSON.parse(JSON.stringify(def)),
-                        kode: buatKodeProdukUnik(def.name),
-                        updatedAt: Date.now()
-                    });
-                    added++;
-                }
-            });
-            saveState();
-            renderItemsList();
-            updateSummaryUI();
-            showToast(added > 0 ? `${added} produk bawaan ditambahkan!` : 'Semua 60+ produk bawaan sudah ada.');
+            showToast('Produk bawaan sudah dinonaktifkan. Tambahkan produk sendiri melalui tombol Tambah Produk Baru.');
         }
 
         function resetAllShift() {
