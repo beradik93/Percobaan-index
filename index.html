@@ -4047,28 +4047,29 @@
         function printViaBrowser() {
             const modeBeforePrint = document.getElementById('print-receipt-mode')?.value || 'barang';
             const receiptText = buildThermalReceiptText();
-            receiptHistoryBrowserPending = true;
+
+            // Simpan tepat saat pengguna menekan tombol cetak.
+            // Tidak bergantung pada event afterprint yang sering tidak konsisten
+            // di Safari iOS / browser dalam APK.
+            const historyRecord = savePrintedReceiptHistory(receiptText, modeBeforePrint);
+            receiptHistoryBrowserPending = false;
+
             const onAfterPrint = () => {
                 window.removeEventListener('afterprint', onAfterPrint);
-                if (receiptHistoryBrowserPending) {
-                    receiptHistoryBrowserPending = false;
-                    savePrintedReceiptHistory(receiptText, modeBeforePrint);
-                }
                 finishReceiptAndReturnToMenu1();
             };
-            window.addEventListener('afterprint', onAfterPrint);
+            window.addEventListener('afterprint', onAfterPrint, { once: true });
             window.print();
-            // Fallback untuk browser yang tidak memicu afterprint.
+
+            // Jangan simpan lagi di fallback agar tidak ada riwayat ganda.
             setTimeout(() => {
                 if (!document.getElementById('modal-print')?.classList.contains('hidden')) {
                     window.removeEventListener('afterprint', onAfterPrint);
-                    if (receiptHistoryBrowserPending) {
-                        receiptHistoryBrowserPending = false;
-                        savePrintedReceiptHistory(receiptText, modeBeforePrint);
-                    }
                     finishReceiptAndReturnToMenu1();
                 }
-            }, 1000);
+            }, 1500);
+            showToast('Perintah cetak dicatat di Riwayat Profil.');
+            return historyRecord;
         }
 
         function getSavedBtMac() {
@@ -4122,17 +4123,40 @@
             const mac = selectAndroidBtPrinter();
             if (!mac) return;
             if (statusEl) statusEl.textContent = 'Mengirim struk ke printer...';
-            const res = window.AndroidBtPrinter.printText(mac, text);
-            if (res === 'OK') {
-                const printedMode = document.getElementById('print-receipt-mode')?.value || 'barang';
-                savePrintedReceiptHistory(text, printedMode);
-                if (statusEl) statusEl.textContent = 'Berhasil dicetak via Bluetooth Android!';
-                finishReceiptAndReturnToMenu1();
-                showToast('Struk berhasil dicetak dan disimpan ke Menu 2!');
-            } else {
+            // Catat perintah cetak ketika tombol ditekan. Sebagian bridge Bluetooth
+            // Android mengembalikan status selain string persis "OK", sehingga
+            // pencatatan yang menunggu nilai itu dapat terlewat.
+            const printedMode = document.getElementById('print-receipt-mode')?.value || 'barang';
+            const historyRecord = savePrintedReceiptHistory(text, printedMode);
+            let res;
+            try {
+                res = window.AndroidBtPrinter.printText(mac, text);
+            } catch (err) {
+                if (Array.isArray(appState.receiptPrintHistory)) {
+                    appState.receiptPrintHistory = appState.receiptPrintHistory.filter(x => x.id !== historyRecord.id);
+                    saveState();
+                    renderReceiptHistoryCalendar();
+                }
+                if (statusEl) statusEl.textContent = 'Gagal: ' + (err?.message || err);
+                showToast('Gagal mengirim ke printer: ' + (err?.message || err));
+                return;
+            }
+
+            const failed = res === false || (typeof res === 'string' && /^(error|failed|fail|gagal)/i.test(res.trim()));
+            if (failed) {
+                if (Array.isArray(appState.receiptPrintHistory)) {
+                    appState.receiptPrintHistory = appState.receiptPrintHistory.filter(x => x.id !== historyRecord.id);
+                    saveState();
+                    renderReceiptHistoryCalendar();
+                }
                 if (statusEl) statusEl.textContent = 'Gagal: ' + res;
                 showToast('Gagal cetak: ' + res);
+                return;
             }
+
+            if (statusEl) statusEl.textContent = 'Perintah cetak dikirim. Riwayat tersimpan di Profil.';
+            finishReceiptAndReturnToMenu1();
+            showToast('Perintah cetak dicatat di Riwayat Profil.');
         }
 
         async function testBluetoothPrinter() {
