@@ -3745,8 +3745,19 @@
         }
 
         function closePrintModal() {
+            const returningFromArchivedReceipt = !!archivedPrintBatchOverride;
             document.getElementById('modal-print').classList.add('hidden');
-            if (document.getElementById('print-receipt-mode')?.value === 'batch') { reprintBatchId = null; archivedPrintBatchOverride = null; }
+            if (document.getElementById('print-receipt-mode')?.value === 'batch') {
+                reprintBatchId = null;
+                archivedPrintBatchOverride = null;
+            }
+            // Setelah layar cetak ditutup, kembalikan rincian struk arsip.
+            // Saat layar cetak terbuka, modal rincian disembunyikan agar tidak bertumpuk.
+            if (returningFromArchivedReceipt) {
+                const archiveModal = document.getElementById('modal-archived-receipts');
+                if (archiveModal) archiveModal.classList.remove('hidden');
+                renderArchivedReceiptsModal();
+            }
         }
 
         function onPrintModeChange() {
@@ -3785,7 +3796,7 @@
         }
 
         function finishReceiptAndReturnToMenu1() {
-            if (reprintBatchId || archivedPrintBatchOverride) { reprintBatchId = null; archivedPrintBatchOverride = null; closePrintModal(); showToast('Cetak struk arsip selesai. Data struk aktif tidak berubah.'); return; }
+            if (reprintBatchId || archivedPrintBatchOverride) { closePrintModal(); showToast('Cetak struk arsip selesai. Data struk aktif tidak berubah.'); return; }
             finalizeReceiptLockIfNeeded();
             closePrintModal();
             switchMainTab('items');
@@ -6143,7 +6154,18 @@
         function selectArchivedAddProduct(id){ archivedReceiptSelectedProductId=id; const x=(appState.items||[]).find(i=>String(i.id)===String(id)); const box=document.getElementById('archived-add-search'); if(box)box.value=x?x.name:''; const r=document.getElementById('archived-add-results');if(r)r.innerHTML='<p class="text-[10px] text-emerald-700 p-1">Produk dipilih.</p>'; }
         function addArchivedReceiptProduct(){ const x=(appState.items||[]).find(i=>String(i.id)===String(archivedReceiptSelectedProductId)); if(!x)return showToast('Pilih produk dari hasil pencarian.'); const qty=Math.max(0,Number(document.getElementById('archived-add-qty')?.value)||1); archivedReceiptDraft.push({productId:x.id||'',productCode:x.kode||'',name:x.name,category:x.category||'Lainnya',unit:x.unit||'pcs',qty,costPrice:Number(x.costPrice)||0,subtotal:Math.round(qty*(Number(x.costPrice)||0))}); archivedReceiptSelectedProductId=null; renderArchivedReceiptEditor(); }
         function saveArchivedReceiptEdit(){ const a=getArchivedReceiptArchive(archivedReceiptArchiveId); const b=findArchivedReceipt(archivedReceiptEditId); if(!a||!b)return; const old=Number(b.amount)||0; b.itemsSnapshot=JSON.parse(JSON.stringify(archivedReceiptDraft)); b.itemsSnapshot.forEach(it=>it.subtotal=Math.round((Number(it.qty)||0)*(Number(it.costPrice)||0))); b.itemCount=b.itemsSnapshot.length; b.amount=b.itemsSnapshot.reduce((s,it)=>s+(Number(it.subtotal)||0),0); a.receiptTotal=(a.receiptBatches||[]).reduce((s,x)=>s+(Number(x.amount)||0),0); a.receiptCount=(a.receiptBatches||[]).length; a.receiptEditedAt=new Date().toISOString(); a.receiptEditDelta=(Number(a.receiptEditDelta)||0)+(b.amount-old); saveState(); archivedReceiptEditId=null; archivedReceiptDraft=[]; renderArchivedReceiptsModal(); renderModalArchivesList(); showToast('Rincian struk arsip berhasil diperbarui. Struk aktif tidak berubah.'); }
-        function printArchivedReceipt(id){ const b=findArchivedReceipt(id); if(!b)return showToast('Struk tidak ditemukan.'); archivedPrintBatchOverride=JSON.parse(JSON.stringify(b)); reprintBatchId='archive-'+String(b.id); openPrintModal('batch'); document.getElementById('print-rack-name').value=b.label||'Struk Arsip'; refreshReceiptPreview(); }
+        function printArchivedReceipt(id){
+            const b=findArchivedReceipt(id);
+            if(!b)return showToast('Struk tidak ditemukan.');
+            // Sembunyikan detail struk arsip dahulu supaya layar cetak tampil sendiri.
+            document.getElementById('modal-archived-receipts')?.classList.add('hidden');
+            archivedPrintBatchOverride=JSON.parse(JSON.stringify(b));
+            reprintBatchId='archive-'+String(b.id);
+            openPrintModal('batch');
+            const rackInput=document.getElementById('print-rack-name');
+            if(rackInput) rackInput.value=b.label||'Struk Arsip';
+            refreshReceiptPreview();
+        }
         // Modal ditambahkan terpisah agar tidak mengganggu modal transaksi aktif.
         if(!document.getElementById('modal-archived-receipts')){ const el=document.createElement('div'); el.id='modal-archived-receipts'; el.className='hidden fixed inset-0 z-[150] bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4'; el.innerHTML='<div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-4 shadow-2xl"><div id="archived-receipts-content"></div></div>'; document.body.appendChild(el); }
 
