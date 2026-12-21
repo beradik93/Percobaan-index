@@ -3432,6 +3432,7 @@
                     <div class="flex gap-2 mt-2">
                         <button type="button" onclick="viewReceiptHistoryItem('${escapeHtml(String(x.id))}')" class="flex-1 rounded-lg bg-slate-100 py-2 text-[10px] font-extrabold text-slate-700">Lihat</button>
                         <button type="button" onclick="reprintReceiptHistoryItem('${escapeHtml(String(x.id))}')" class="flex-1 rounded-lg bg-sky-700 py-2 text-[10px] font-extrabold text-white">Cetak Ulang</button>
+                        <button type="button" onclick="deleteReceiptHistoryItem('${escapeHtml(String(x.id))}')" class="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-[10px] font-extrabold text-rose-700">Hapus</button>
                     </div>
                 </div>`).join('') : '<p class="rounded-xl bg-white p-3 text-[11px] text-slate-500">Belum ada struk yang dicetak pada tanggal ini.</p>';
         }
@@ -3453,6 +3454,18 @@
             const rack = document.getElementById('print-rack-name');
             if (rack) rack.value = x.label || 'Riwayat Struk';
             refreshReceiptPreview();
+        }
+
+        function deleteReceiptHistoryItem(id) {
+            const history = Array.isArray(appState.receiptPrintHistory) ? appState.receiptPrintHistory : [];
+            const target = history.find(r => String(r.id) === String(id));
+            if (!target) return showToast('Riwayat tidak ditemukan.');
+            const ok = confirm(`Hapus riwayat "${target.label || 'Struk'}" tanggal ${target.date || localDateKey(target.timestamp)}?`);
+            if (!ok) return;
+            appState.receiptPrintHistory = history.filter(r => String(r.id) !== String(id));
+            saveState();
+            renderReceiptHistoryCalendar();
+            showToast('Riwayat struk berhasil dihapus.');
         }
 
         function openProfileModal() {
@@ -4017,6 +4030,16 @@
         async function shareReceiptToPrinterApp() {
             const receiptText = buildThermalReceiptText();
             const statusEl = document.getElementById('bt-status-text');
+            const shareMode = document.getElementById('print-receipt-mode')?.value || 'barang';
+
+            // Simpan di riwayat saat pengguna memilih Kirim ke Apk Lain.
+            // Riwayat ini menandai struk yang dibagikan, bukan bukti bahwa
+            // aplikasi printer tujuan sudah mencetak kertas.
+            const historyRecord = savePrintedReceiptHistory(receiptText, shareMode);
+            historyRecord.delivery = 'share-app';
+            historyRecord.label = `${historyRecord.label || 'Struk'} · Dibagikan`;
+            saveState();
+            renderReceiptHistoryCalendar();
 
             if (navigator.share) {
                 try {
@@ -4026,10 +4049,13 @@
                     });
                     if (statusEl) statusEl.textContent = 'Menu kirim ke aplikasi lain dibuka.';
                     finishReceiptAndReturnToMenu1();
-                    showToast('Struk disimpan ke Menu 2. Pilih aplikasi printer pada menu berbagi.');
+                    showToast('Struk tercatat di Riwayat Profil dan menu berbagi dibuka.');
                     return;
                 } catch (err) {
-                    if (err && err.name === 'AbortError') return;
+                    if (err && err.name === 'AbortError') {
+                        showToast('Struk tetap tercatat sebagai percobaan berbagi.');
+                        return;
+                    }
                 }
             }
 
