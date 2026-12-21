@@ -2484,16 +2484,27 @@
             lines.push(String(Math.round(Number(batch.amount) || 0)));
             const receiptText = lines.join('\n');
 
+            // Catat di HP pengirim juga bahwa batch ini dibagikan ke teman.
+            // Nama struk asli dipertahankan; status "Dibagikan" ditampilkan terpisah.
+            const shareHistoryRecord = savePrintedReceiptHistory(receiptText, 'batch', batch);
+            shareHistoryRecord.actionType = 'dibagikan';
+            shareHistoryRecord.delivery = 'share-friend';
+            saveState();
+            renderReceiptHistoryCalendar();
+
             if (navigator.share) {
                 try {
                     await navigator.share({ title: `Struk ${batch.label || ''}`, text: receiptText });
-                    showToast('Struk berhasil dibagikan.');
+                    showToast('Struk dibagikan dan tercatat di Riwayat Profil.');
                     return;
                 } catch (err) {
-                    if (err && err.name === 'AbortError') return;
+                    if (err && err.name === 'AbortError') {
+                        showToast('Struk tetap tercatat sebagai percobaan berbagi.');
+                        return;
+                    }
                 }
             }
-            shareToWhatsApp(receiptText, 'Membuka WhatsApp untuk membagikan struk ini...');
+            shareToWhatsApp(receiptText, 'Struk tercatat di Riwayat Profil. Membuka WhatsApp untuk membagikan struk ini...');
         }
 
         function toggleBatchMenu(id) {
@@ -3562,7 +3573,7 @@
                 timestamp: now.toISOString(),
                 date: localDateKey(now),
                 mode: 'gabungan-teman',
-                label: batch.label || 'Struk Gabungan Teman',
+                label: batch.historyLabel || `${String(batch.label || 'Struk Teman').replace(/^Struk\s*#\d+\s*[-–:]?\s*/i, '').replace(/\s+Terima$/i, '')} Terima`,
                 total: Number(batch.amount) || 0,
                 text: lines.join('\n'),
                 originalText: String(originalText || ''),
@@ -3615,6 +3626,7 @@
             const finalLabel = detectedLabel
                 ? `Struk #${nomor} - ${detectedLabel}`
                 : `Struk #${nomor} (Gabungan Teman)`;
+            const receivedHistoryLabel = detectedLabel ? `${detectedLabel} Terima` : 'Struk Teman Terima';
 
             const now = new Date();
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
@@ -3626,7 +3638,8 @@
                 itemCount: 0,
                 itemsSnapshot: [],
                 time: timeStr,
-                source: 'friend-merge'
+                source: 'friend-merge',
+                historyLabel: receivedHistoryLabel
             };
             appState.batches.push(importedBatch);
             saveImportedFriendReceiptHistory(importedBatch, raw);
@@ -3652,14 +3665,18 @@
             const now = new Date();
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
-            appState.batches.push({
+            const manualImportedBatch = {
                 id: 'batch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 label: `Struk #${nomor} - ${name}`,
+                historyLabel: `${name.replace(/\s+Terima$/i, '')} Terima`,
                 amount,
                 itemCount: 0,
                 itemsSnapshot: [],
-                time: timeStr
-            });
+                time: timeStr,
+                source: 'friend-merge-manual'
+            };
+            appState.batches.push(manualImportedBatch);
+            saveImportedFriendReceiptHistory(manualImportedBatch, `Terima struk manual: ${name} - ${formatRupiah(amount)}`);
 
             saveState();
             closeMergeFriendModal();
