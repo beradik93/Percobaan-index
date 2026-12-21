@@ -2469,8 +2469,7 @@
                     const price = Number(item.costPrice) || 0;
                     const subtotal = Number(item.subtotal);
                     const total = Number.isFinite(subtotal) ? subtotal : Math.round(qty * price);
-                    lines.push(`${index + 1}. ${item.name || 'Produk'} `);
-                    lines.push(`   ${formatDots(qty)} ${item.unit || 'pcs'} x ${formatRupiah(price)} = ${formatRupiah(total)}`);
+                    lines.push(`${index + 1}. ${item.name || 'Produk'} | ${formatDots(qty)} ${item.unit || 'pcs'} | ${formatRupiah(price)} | ${formatRupiah(total)}`);
                 });
             } else {
                 lines.push('Rincian barang tidak tersedia pada struk ini.');
@@ -2478,30 +2477,11 @@
             lines.push('------------------------');
             lines.push(`*TOTAL STRUK: ${formatRupiah(batch.amount)}*`);
             lines.push('Terima kasih.');
-            // Kode nominal untuk kompatibilitas, ditambah payload detail agar
-            // HP penerima memperoleh semua produk dan bisa mengedit struknya.
+            // Rincian produk dikirim dalam teks biasa yang mudah dibaca,
+            // tanpa blok JSON panjang yang memenuhi chat.
             lines.push('');
             lines.push('Kode gabung :');
             lines.push(String(Math.round(Number(batch.amount) || 0)));
-            const transferPayload = {
-                version: 1,
-                type: 'APLUSAN_RECEIPT',
-                label: String(batch.label || 'Struk Barang').replace(/^Struk\s*#\d+\s*[-–:]?\s*/i, '').trim() || 'Struk Barang',
-                amount: Math.round(Number(batch.amount) || 0),
-                itemCount: items.length,
-                itemsSnapshot: items.map(item => ({
-                    productId: item.productId || null,
-                    productCode: item.productCode || '',
-                    name: String(item.name || 'Produk'),
-                    category: String(item.category || ''),
-                    unit: String(item.unit || 'pcs'),
-                    qty: Number(item.qty) || 0,
-                    costPrice: Number(item.costPrice) || 0,
-                    subtotal: Number.isFinite(Number(item.subtotal)) ? Number(item.subtotal) : Math.round((Number(item.qty) || 0) * (Number(item.costPrice) || 0))
-                })),
-                sentAt: new Date().toISOString()
-            };
-            lines.push('APLUSAN_RECEIPT_JSON:' + encodeURIComponent(JSON.stringify(transferPayload)));
             const receiptText = lines.join('\n');
 
             // Catat di HP pengirim juga bahwa batch ini dibagikan ke teman.
@@ -3656,6 +3636,10 @@
                 if (bagMatch) {
                     detectedLabel = bagMatch[1].trim();
                 }
+                if (!detectedLabel) {
+                    const titleMatch = raw.match(/^\*Struk\s*#?\d+\s*[-–:]\s*([^*\n]+)\*/im);
+                    if (titleMatch) detectedLabel = titleMatch[1].trim();
+                }
                 if (detectedAmount <= 0) {
                     const totalMatch = raw.match(/(?:TOTAL\s*STRUK|Total)\s*:\s*\*?\s*Rp\s*([\d.,]+)/i);
                     if (totalMatch) detectedAmount = parseCleanNumber(totalMatch[1]);
@@ -3664,6 +3648,22 @@
                     const individualLabelMatch = raw.match(/^\*([^*\n]*(?:Struk|Rak|Bagian)[^*\n]*)\*/im);
                     if (individualLabelMatch) detectedLabel = individualLabelMatch[1].trim();
                 }
+            }
+
+            if (!transferredItems.length) {
+                const detailLinePattern = /^\s*\d+\.\s*(.+?)\s*\|\s*([\d.,]+)\s+(\S+)\s*\|\s*(?:Rp\s*)?([\d.,]+)\s*\|\s*(?:Rp\s*)?([\d.,]+)\s*$/i;
+                raw.split(/\r?\n/).forEach(line => {
+                    const match = line.match(detailLinePattern);
+                    if (!match) return;
+                    const qty = Number(String(match[2]).replace(/,/g, '.')) || 0;
+                    transferredItems.push({
+                        productId: null, productCode: '', name: match[1].trim(),
+                        category: '', unit: match[3].trim(), qty,
+                        costPrice: parseCleanNumber(match[4]),
+                        subtotal: parseCleanNumber(match[5])
+                    });
+                });
+                if (transferredItems.length) transferPayload = { type: 'APLUSAN_RECEIPT_TEXT', version: 1 };
             }
 
             if (detectedAmount <= 0) {
@@ -3698,7 +3698,7 @@
             closeMergeFriendModal();
             renderBatchesList();
             updateSummaryUI();
-            showToast(transferPayload
+            showToast(transferredItems.length
                 ? `Berhasil menerima ${finalLabel}: ${transferredItems.length} produk, ${formatRupiah(detectedAmount)}. Bisa diedit di Total Struk.`
                 : `Berhasil gabung ${finalLabel} (${formatRupiah(detectedAmount)}). Detail produk tidak tersedia pada kode lama.`);
         }
