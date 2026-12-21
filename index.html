@@ -3424,7 +3424,10 @@
                 <div class="rounded-xl border border-emerald-100 bg-white p-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <b class="block text-xs text-slate-900">${escapeHtml(x.label || 'Struk')}</b>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <b class="text-xs text-slate-900">${escapeHtml(String(x.label || 'Struk').replace(/\s*·\s*Dibagikan$/i, ''))}</b>
+                                <span class="rounded-full px-2 py-0.5 text-[9px] font-extrabold ${x.actionType === 'dibagikan' || x.delivery === 'share-app' ? 'bg-violet-100 text-violet-800' : 'bg-emerald-100 text-emerald-800'}">${x.actionType === 'dibagikan' || x.delivery === 'share-app' ? 'Dibagikan' : 'Dicetak'}</span>
+                            </div>
                             <span class="text-[10px] text-slate-500">${new Date(x.timestamp).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} · ${escapeHtml(x.mode === 'gabungan-teman' ? 'Gabungan teman' : (x.mode || ''))}</span>
                         </div>
                         <b class="text-xs text-emerald-700 shrink-0">${formatRupiah(x.total || 0)}</b>
@@ -4037,7 +4040,7 @@
             // aplikasi printer tujuan sudah mencetak kertas.
             const historyRecord = savePrintedReceiptHistory(receiptText, shareMode);
             historyRecord.delivery = 'share-app';
-            historyRecord.label = `${historyRecord.label || 'Struk'} · Dibagikan`;
+            historyRecord.actionType = 'dibagikan';
             saveState();
             renderReceiptHistoryCalendar();
 
@@ -4078,6 +4081,8 @@
             // Tidak bergantung pada event afterprint yang sering tidak konsisten
             // di Safari iOS / browser dalam APK.
             const historyRecord = savePrintedReceiptHistory(receiptText, modeBeforePrint);
+            historyRecord.actionType = 'dicetak';
+            saveState();
             receiptHistoryBrowserPending = false;
 
             const onAfterPrint = () => {
@@ -4154,6 +4159,8 @@
             // pencatatan yang menunggu nilai itu dapat terlewat.
             const printedMode = document.getElementById('print-receipt-mode')?.value || 'barang';
             const historyRecord = savePrintedReceiptHistory(text, printedMode);
+            historyRecord.actionType = 'dicetak';
+            saveState();
             let res;
             try {
                 res = window.AndroidBtPrinter.printText(mac, text);
