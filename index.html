@@ -898,39 +898,20 @@
                     <div id="receipt-history-selected-label" class="text-xs font-extrabold text-slate-800">Pilih tanggal pada kalender</div>
                     <div id="receipt-history-list" class="space-y-2"></div>
                 </div>
-                <div class="rounded-2xl border border-indigo-200 bg-indigo-50 p-3 space-y-2">
-                    <h4 class="text-sm font-extrabold text-indigo-950">👤 Identitas Petugas Perangkat Ini</h4>
-                    <p class="text-[10px] text-indigo-800">Nama ini akan tampil sebagai pengubah harga pada semua HP yang memakai Firebase sama. PIN dipakai untuk mengonfirmasi perubahan harga dari menu Edit Produk.</p>
-                    <label class="block text-[11px] font-bold text-indigo-950">Nama petugas</label>
-                    <input id="staff-name-input" type="text" maxlength="40" placeholder="Mis: Ahmad / Budi" class="w-full rounded-xl border border-indigo-200 bg-white p-3 text-sm">
-                    <label class="block text-[11px] font-bold text-indigo-950">Buat / ubah PIN petugas (4–8 angka)</label>
-                    <input id="staff-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="PIN 4–8 angka" class="w-full rounded-xl border border-indigo-200 bg-white p-3 text-sm">
-                    <button type="button" onclick="saveStaffIdentity()" class="w-full rounded-xl bg-indigo-700 py-2.5 text-xs font-extrabold text-white">Simpan Identitas Petugas</button>
-                    <p id="staff-identity-status" class="text-[10px] text-indigo-800"></p>
-                </div>
-                <div id="price-change-history-section" class="rounded-2xl border border-amber-200 bg-amber-50 p-3 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h4 class="text-sm font-extrabold text-amber-950">💰 Riwayat Ganti Harga Produk</h4>
-                            <p class="text-[10px] text-amber-800">Pantau produk yang harganya berubah, dipisahkan per tanggal.</p>
-                        </div>
-                        <span id="price-history-count" class="rounded-full bg-white px-2 py-1 text-[10px] font-extrabold text-amber-900">0 perubahan</span>
+                <div class="rounded-2xl border border-indigo-200 bg-indigo-50 p-3 space-y-2.5">
+                    <div>
+                        <h4 class="text-sm font-extrabold text-indigo-950">👤 Identitas Petugas & PIN</h4>
+                        <p class="text-[10px] text-indigo-800">Nama petugas akan ikut tercatat pada riwayat perubahan harga di perangkat yang memakai database Firebase sama.</p>
                     </div>
-                    <div class="flex items-center justify-between gap-2">
-                        <button type="button" onclick="changePriceHistoryMonth(-1)" class="px-3 py-2 rounded-lg bg-white border border-amber-200 font-black text-sm">‹</button>
-                        <strong id="price-history-month-label" class="text-xs font-extrabold text-amber-950">Bulan Tahun</strong>
-                        <button type="button" onclick="changePriceHistoryMonth(1)" class="px-3 py-2 rounded-lg bg-white border border-amber-200 font-black text-sm">›</button>
+                    <label class="block text-[10px] font-bold text-indigo-900">Nama petugas aktif</label>
+                    <input id="staff-name-input" type="text" maxlength="40" placeholder="Mis: Ahmad / Budi" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="block text-[10px] font-bold text-indigo-900 mb-1">PIN baru (4–8 angka)</label><input id="staff-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs"></div>
+                        <div><label class="block text-[10px] font-bold text-indigo-900 mb-1">Ulangi PIN</label><input id="staff-pin-confirm-input" type="password" inputmode="numeric" maxlength="8" placeholder="Ulangi PIN" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs"></div>
                     </div>
-                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500">
-                        <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
-                    </div>
-                    <div id="price-history-calendar" class="grid grid-cols-7 gap-1"></div>
-                    <div class="flex items-center gap-2 text-[10px] text-amber-900">
-                        <span class="inline-block w-3 h-3 rounded bg-amber-500"></span>
-                        <span>Tanggal kuning = ada perubahan harga</span>
-                    </div>
-                    <div id="price-history-selected-label" class="text-xs font-extrabold text-slate-800">Pilih tanggal pada kalender</div>
-                    <div id="price-history-list" class="space-y-2"></div>
+                    <p id="staff-identity-status" class="text-[10px] text-indigo-800">PIN digunakan untuk konfirmasi perubahan harga melalui menu Edit Produk.</p>
+                    <button type="button" onclick="saveStaffIdentity()" class="w-full rounded-xl bg-indigo-700 px-3 py-2.5 text-xs font-extrabold text-white">Simpan Identitas & PIN</button>
+                    <p class="text-[9px] leading-relaxed text-indigo-700">Catatan: identitas dan PIN tersimpan per perangkat. Ini pengunci operasional sederhana, bukan autentikasi akun Firebase.</p>
                 </div>
                 <div class="rounded-2xl border border-rose-200 bg-rose-50 p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
@@ -1534,6 +1515,11 @@
         const FIREBASE_PERMANENT_URL_KEY = 'aplusan_wm_firebase_permanent_url_v1';
         const FIREBASE_OFFLINE_ONLY_KEY = 'aplusan_wm_firebase_offline_only_v1';
         const FIREBASE_PENDING_QUEUE_KEY = 'aplusan_wm_firebase_pending_queue_v1';
+        const STAFF_NAME_KEY = 'aplusan_wm_staff_name_v1';
+        const STAFF_PIN_HASH_KEY = 'aplusan_wm_staff_pin_hash_v1';
+        let firebasePriceHistorySource = null;
+        let onlinePriceChangeHistory = [];
+        let currentStaffName = localStorage.getItem(STAFF_NAME_KEY) || '';
 
         function normalisasiNamaProduk(nama) {
             return String(nama || '')
@@ -1639,8 +1625,6 @@
         let receiptHistoryViewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
         let receiptHistorySelectedDate = localDateKey(new Date());
         let receiptHistoryBrowserPending = false;
-        let priceHistoryViewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-        let priceHistorySelectedDate = localDateKey(new Date());
         let archivedReceiptArchiveId = null;
         let archivedReceiptEditId = null;
         let archivedReceiptDraft = [];
@@ -1657,10 +1641,6 @@
         let isOfflineOnlyMode = false;
         let isFirebaseStreamConnected = false;
         let firebaseEventSource = null;
-        let firebasePriceHistorySource = null;
-        let onlinePriceChangeHistory = [];
-        const STAFF_NAME_KEY = 'aplus_wm_staff_name_v1';
-        const STAFF_PIN_HASH_KEY = 'aplus_wm_staff_pin_hash_v1';
         let pendingSyncQueue = {};
 
         function formatDots(num) {
@@ -2071,58 +2051,169 @@
             }
         }
 
+        function makePriceEventId() {
+            return (window.crypto && typeof crypto.randomUUID === 'function')
+                ? crypto.randomUUID()
+                : `ph_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        }
+
         function recordItemPriceChange(item, newPrice, note = 'Edit produk') {
             if (!item) return;
             ensureItemPriceMetadata(item);
             const oldPrice = Number(item.costPrice) || 0;
             const nextPrice = Number(newPrice) || 0;
             if (oldPrice !== nextPrice) {
-                const changeEntry = {
-                    id: `price-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
-                    oldPrice,
-                    price: nextPrice,
-                    at: Date.now(),
-                    note,
-                    actor: localStorage.getItem(STAFF_NAME_KEY) || 'Petugas perangkat ini'
-                };
-                item.priceHistory.push(changeEntry);
-                publishOnlinePriceChange({
-                    itemId: String(item.id),
-                    productName: String(item.name || 'Produk'),
-                    oldPrice,
-                    newPrice: nextPrice,
-                    actor: changeEntry.actor,
-                    note,
-                    timestamp: changeEntry.at
-                });
-                // Batasi jumlah catatan per produk agar penyimpanan tetap ringan.
+                const at = Date.now();
+                const eventId = makePriceEventId();
+                const actor = currentStaffName || localStorage.getItem(STAFF_NAME_KEY) || 'Petugas belum diatur';
+                item.priceHistory.push({ price: oldPrice, at, note: 'Harga sebelumnya', eventId, actor });
+                item.priceHistory.push({ price: nextPrice, at: at + 1, note, eventId, actor });
                 if (item.priceHistory.length > 40) item.priceHistory = item.priceHistory.slice(-40);
+                publishPriceChangeEvent({
+                    id: eventId, itemId: String(item.id || buatKodeProdukUnik(item.name)),
+                    itemName: String(item.name || ''), oldPrice, newPrice: nextPrice,
+                    at, note: String(note || 'Perubahan harga'), actor
+                });
             }
             item.updatedAt = Date.now();
         }
 
         function renderItemPriceHistory(item) {
             ensureItemPriceMetadata(item);
-            const history = [...item.priceHistory].reverse();
+            const local = (Array.isArray(item.priceHistory) ? item.priceHistory : []).map(entry => ({...entry, source: 'Lokal'}));
+            const remote = onlinePriceChangeHistory
+                .filter(entry => String(entry.itemId || '') === String(item.id || '') || normalisasiNamaProduk(entry.itemName) === normalisasiNamaProduk(item.name))
+                .flatMap(entry => [
+                    { price: Number(entry.oldPrice) || 0, at: Number(entry.at) || Date.now(), note: 'Harga sebelumnya', actor: entry.actor, eventId: entry.id, source: 'Online' },
+                    { price: Number(entry.newPrice) || 0, at: (Number(entry.at) || Date.now()) + 1, note: entry.note || 'Perubahan harga', actor: entry.actor, eventId: entry.id, source: 'Online' }
+                ]);
+            const byKey = new Map();
+            [...local, ...remote].forEach(entry => {
+                const key = entry.eventId ? `${entry.eventId}_${entry.price}_${entry.note}` : `${entry.at}_${entry.price}_${entry.note}`;
+                byKey.set(key, entry);
+            });
+            const history = [...byKey.values()].sort((a,b) => (Number(b.at)||0) - (Number(a.at)||0)).slice(0, 60);
             return `
                 <details class="relative shrink-0">
                     <summary class="list-none cursor-pointer whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[9px] font-bold text-slate-500 hover:bg-slate-100">
                         ▸ Riwayat · ${history.length}
                     </summary>
-                    <div class="absolute right-0 top-full z-40 mt-1 w-[min(280px,calc(100vw-72px))] max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2.5 shadow-xl">
+                    <div class="absolute right-0 top-full z-40 mt-1 w-[min(300px,calc(100vw-72px))] max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2.5 shadow-xl">
                         <p class="text-[10px] text-slate-500">Produk dibuat: ${escapeHtml(getArchiveDateLabel(item.createdAt))}</p>
                         ${history.map(entry => `
-                            <div class="flex items-start justify-between gap-2 border-t border-slate-100 pt-1.5 mt-1.5">
-                                <div class="min-w-0">
-                                    <p class="text-[10px] font-bold text-slate-700">${escapeHtml(entry.note || 'Perubahan harga')}</p>
-                                    <p class="text-[9px] text-slate-400">${escapeHtml(getArchiveDateLabel(entry.at))}</p>
+                            <div class="border-t border-slate-100 pt-1.5 mt-1.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-[10px] font-bold text-slate-700">${escapeHtml(entry.note || 'Perubahan harga')}</p>
+                                        <p class="text-[9px] text-slate-400">${escapeHtml(getArchiveDateLabel(entry.at))}${entry.actor ? ` · ${escapeHtml(entry.actor)}` : ''}${entry.source === 'Online' ? ' · Online' : ''}</p>
+                                    </div>
+                                    <strong class="shrink-0 text-[10px] text-emerald-700">${formatRupiah(Number(entry.price) || 0)}</strong>
                                 </div>
-                                <strong class="shrink-0 text-[10px] text-emerald-700">${formatRupiah(Number(entry.price) || 0)}</strong>
                             </div>
                         `).join('')}
                     </div>
                 </details>
             `;
+        }
+
+        async function sha256Text(value) {
+            const data = new TextEncoder().encode(String(value));
+            const digest = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function saveStaffIdentity() {
+            const name = (document.getElementById('staff-name-input')?.value || '').trim();
+            const pin = (document.getElementById('staff-pin-input')?.value || '').trim();
+            const pinConfirm = (document.getElementById('staff-pin-confirm-input')?.value || '').trim();
+            if (!name) { showToast('Nama petugas wajib diisi.'); return; }
+            const oldHash = localStorage.getItem(STAFF_PIN_HASH_KEY);
+            if (pin || pinConfirm || !oldHash) {
+                if (!/^\d{4,8}$/.test(pin)) { showToast('PIN harus 4 sampai 8 angka.'); return; }
+                if (pin !== pinConfirm) { showToast('Konfirmasi PIN tidak sama.'); return; }
+                try { localStorage.setItem(STAFF_PIN_HASH_KEY, await sha256Text(pin)); }
+                catch (e) { showToast('Perangkat tidak mendukung penyimpanan PIN aman. Gunakan HTTPS atau APK terbaru.'); return; }
+            }
+            currentStaffName = name;
+            localStorage.setItem(STAFF_NAME_KEY, name);
+            document.getElementById('staff-pin-input').value = '';
+            document.getElementById('staff-pin-confirm-input').value = '';
+            const status = document.getElementById('staff-identity-status');
+            if (status) status.textContent = `Petugas aktif: ${name}. PIN ${localStorage.getItem(STAFF_PIN_HASH_KEY) ? 'sudah diatur' : 'belum diatur'}.`;
+            showToast('Identitas petugas tersimpan di perangkat ini.');
+        }
+
+        async function verifyStaffPin() {
+            const savedHash = localStorage.getItem(STAFF_PIN_HASH_KEY);
+            if (!savedHash) {
+                showToast('Atur nama petugas dan PIN terlebih dahulu di Profil.');
+                openProfileModal();
+                return false;
+            }
+            const pin = window.prompt('Masukkan PIN petugas untuk mengubah harga modal:');
+            if (pin === null) return false;
+            try {
+                const valid = await sha256Text(pin.trim()) === savedHash;
+                if (!valid) showToast('PIN petugas salah. Perubahan dibatalkan.');
+                return valid;
+            } catch (e) {
+                showToast('PIN tidak dapat diverifikasi pada perangkat ini.');
+                return false;
+            }
+        }
+
+        async function publishPriceChangeEvent(entry) {
+            if (!firebaseDbUrl || isOfflineOnlyMode || !navigator.onLine || !entry) return;
+            try {
+                const res = await fetch(`${firebaseDbUrl}/wm_price_change_history/${encodeURIComponent(entry.id)}.json`, {
+                    method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(entry)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const idx = onlinePriceChangeHistory.findIndex(x => x.id === entry.id);
+                if (idx < 0) onlinePriceChangeHistory.unshift(entry);
+                renderItemsList();
+            } catch (err) {
+                // Riwayat lokal tetap tersimpan meski Firebase sedang tidak tersedia.
+                console.warn('Riwayat harga online belum terkirim:', err);
+            }
+        }
+
+        async function loadOnlinePriceHistory(dbUrl) {
+            if (!dbUrl || isOfflineOnlyMode || !navigator.onLine) return;
+            try {
+                const res = await fetch(`${dbUrl}/wm_price_change_history.json`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && typeof data === 'object') {
+                    onlinePriceChangeHistory = Object.values(data).filter(x => x && x.id);
+                    renderItemsList();
+                }
+            } catch (e) { /* katalog tetap berfungsi jika riwayat online gagal */ }
+        }
+
+        function connectFirebasePriceHistoryStream(dbUrl) {
+            if (firebasePriceHistorySource) { firebasePriceHistorySource.close(); firebasePriceHistorySource = null; }
+            if (!dbUrl || isOfflineOnlyMode || typeof EventSource === 'undefined') return;
+            loadOnlinePriceHistory(dbUrl);
+            try {
+                firebasePriceHistorySource = new EventSource(`${dbUrl}/wm_price_change_history.json`);
+                const mergeEvent = event => {
+                    try {
+                        const msg = JSON.parse(event.data);
+                        if (!msg) return;
+                        const incoming = [];
+                        if (msg.path === '/' && msg.data && typeof msg.data === 'object') incoming.push(...Object.values(msg.data));
+                        else if (msg.path && msg.path.length > 1 && msg.data) incoming.push(msg.data);
+                        incoming.filter(x => x && x.id).forEach(x => {
+                            const i = onlinePriceChangeHistory.findIndex(old => old.id === x.id);
+                            if (i < 0) onlinePriceChangeHistory.unshift(x); else onlinePriceChangeHistory[i] = x;
+                        });
+                        if (incoming.length) renderItemsList();
+                    } catch (e) {}
+                };
+                firebasePriceHistorySource.addEventListener('put', mergeEvent);
+                firebasePriceHistorySource.addEventListener('patch', mergeEvent);
+            } catch (e) { firebasePriceHistorySource = null; }
         }
 
         function clearItemSearch() {
@@ -3037,8 +3128,7 @@
             }
 
             if (Number(item.costPrice) !== Number(costPrice)) {
-                const verified = await verifyStaffPinForPriceChange();
-                if (!verified) return;
+                if (!(await verifyStaffPin())) return;
             }
             recordItemPriceChange(item, costPrice, 'Harga diubah melalui menu Edit');
             item.kode = buatKodeProdukUnik(name);
@@ -3542,179 +3632,25 @@
             showToast('Riwayat struk berhasil dihapus.');
         }
 
-        function getAllProductPriceChanges() {
-            const rows = (onlinePriceChangeHistory || []).map(entry => ({
-                id: entry.id,
-                itemId: entry.itemId || '',
-                productName: entry.productName || 'Produk',
-                oldPrice: Number.isFinite(Number(entry.oldPrice)) ? Number(entry.oldPrice) : null,
-                newPrice: Number(entry.newPrice) || 0,
-                timestamp: Number(entry.timestamp) || Date.now(),
-                note: entry.note || 'Perubahan harga online',
-                actor: entry.actor || 'Petugas',
-                online: true
-            }));
-            (appState.items || []).forEach(item => {
-                (Array.isArray(item.priceHistory) ? item.priceHistory : []).forEach((entry, index) => {
-                    // Entry baru menyimpan harga lama dan harga baru dalam satu catatan.
-                    // Entry lama tetap ditampilkan sebagai rekaman harga historis.
-                    rows.push({
-                        id: entry.id || `${item.id}-legacy-${index}-${entry.at || 0}`,
-                        itemId: item.id,
-                        productName: item.name || 'Produk',
-                        oldPrice: Number.isFinite(Number(entry.oldPrice)) ? Number(entry.oldPrice) : null,
-                        newPrice: Number(entry.price) || 0,
-                        timestamp: Number(entry.at) || Number(item.updatedAt) || Date.now(),
-                        note: entry.note || 'Perubahan harga',
-                        actor: entry.actor || localStorage.getItem(STAFF_NAME_KEY) || 'Petugas perangkat ini',
-                        online: false
-                    });
-                });
-            });
-            return rows.sort((a,b) => b.timestamp - a.timestamp);
-        }
-
-        function renderPriceChangeHistoryCalendar() {
-            const calendar = document.getElementById('price-history-calendar');
-            if (!calendar) return;
-            const month = new Date(priceHistoryViewMonth.getFullYear(), priceHistoryViewMonth.getMonth(), 1);
-            const label = document.getElementById('price-history-month-label');
-            if (label) label.textContent = month.toLocaleDateString('id-ID', { month:'long', year:'numeric' });
-            const year = month.getFullYear(), mi = month.getMonth();
-            const firstDay = new Date(year, mi, 1).getDay();
-            const days = new Date(year, mi + 1, 0).getDate();
-            const rows = getAllProductPriceChanges();
-            const dates = new Set(rows.map(x => localDateKey(new Date(x.timestamp))));
-            let cells = '';
-            for (let i=0;i<firstDay;i++) cells += '<span class="h-9"></span>';
-            for (let day=1;day<=days;day++) {
-                const date = `${year}-${String(mi+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-                const has = dates.has(date), selected = priceHistorySelectedDate === date;
-                cells += `<button type="button" onclick="selectPriceHistoryDate('${date}')" class="h-9 rounded-lg text-xs font-extrabold border ${has ? 'bg-amber-500 text-white border-amber-600' : 'bg-white text-slate-400 border-slate-100'} ${selected ? 'ring-2 ring-emerald-500 ring-offset-1' : ''}">${day}</button>`;
-            }
-            calendar.innerHTML = cells;
-            const count = document.getElementById('price-history-count');
-            if (count) count.textContent = `${rows.length} perubahan`;
-            renderPriceChangeHistoryList();
-        }
-
-        function changePriceHistoryMonth(delta) {
-            priceHistoryViewMonth = new Date(priceHistoryViewMonth.getFullYear(), priceHistoryViewMonth.getMonth() + Number(delta || 0), 1);
-            renderPriceChangeHistoryCalendar();
-        }
-
-        function selectPriceHistoryDate(date) {
-            priceHistorySelectedDate = date;
-            const [y,m] = date.split('-').map(Number);
-            priceHistoryViewMonth = new Date(y, m-1, 1);
-            renderPriceChangeHistoryCalendar();
-        }
-
-        function renderPriceChangeHistoryList() {
-            const host = document.getElementById('price-history-list');
-            if (!host) return;
-            const title = document.getElementById('price-history-selected-label');
-            if (title) title.textContent = new Date(`${priceHistorySelectedDate}T12:00:00`).toLocaleDateString('id-ID', {weekday:'long',day:'2-digit',month:'long',year:'numeric'});
-            const rows = getAllProductPriceChanges().filter(x => localDateKey(new Date(x.timestamp)) === priceHistorySelectedDate);
-            host.innerHTML = rows.length ? rows.map(x => `
-                <div class="rounded-xl border border-amber-100 bg-white p-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <b class="block text-xs text-slate-900">${escapeHtml(x.productName)}</b>
-                            <span class="text-[10px] text-slate-500">${new Date(x.timestamp).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} · ${escapeHtml(x.note)} · Oleh: <b>${escapeHtml(x.actor || 'Petugas')}</b>${x.online ? ' · Online' : ''}</span>
-                        </div>
-                        ${x.online ? '<span class="rounded-lg bg-sky-50 px-2 py-1 text-[9px] font-bold text-sky-700">Online bersama</span>' : `<button type="button" onclick="deleteProductPriceHistory('${escapeHtml(String(x.itemId))}','${escapeHtml(String(x.id))}')" class="rounded-lg bg-rose-50 border border-rose-200 px-2 py-1 text-[10px] font-bold text-rose-700">Hapus</button>`}
-                    </div>
-                    <div class="mt-2 flex items-center justify-between gap-2 text-xs">
-                        <span class="text-slate-500">${x.oldPrice === null ? 'Riwayat lama' : formatRupiah(x.oldPrice)}</span>
-                        <span class="font-black text-amber-700">${x.oldPrice === null ? formatRupiah(x.newPrice) : '→ ' + formatRupiah(x.newPrice)}</span>
-                    </div>
-                </div>`).join('') : '<p class="rounded-xl bg-white p-3 text-[11px] text-slate-500">Belum ada perubahan harga pada tanggal ini.</p>';
-        }
-
-        function deleteProductPriceHistory(itemId, entryId) {
-            const item = (appState.items || []).find(x => String(x.id) === String(itemId));
-            if (!item || !Array.isArray(item.priceHistory)) return showToast('Riwayat harga tidak ditemukan.');
-            const index = item.priceHistory.findIndex((entry, i) => String(entry.id || `${item.id}-legacy-${i}-${entry.at || 0}`) === String(entryId));
-            if (index < 0) return showToast('Riwayat harga tidak ditemukan.');
-            if (!confirm(`Hapus catatan perubahan harga "${item.name}"? Harga produk saat ini tidak akan berubah.`)) return;
-            item.priceHistory.splice(index,1);
-            saveState();
-            renderPriceChangeHistoryCalendar();
-            renderItemsList();
-            showToast('Catatan riwayat harga dihapus. Harga produk tetap.');
-        }
-
         function openProfileModal() {
             document.getElementById('prof-address').value = appState.warungAddress || '';
             document.getElementById('prof-phone').value = appState.warungPhone || '';
             document.getElementById('prof-default-rack').value = appState.activeRackLabel || '';
             document.getElementById('prof-shift-from').value = appState.shiftFrom || '';
             document.getElementById('prof-shift-to').value = appState.shiftTo || '';
+            const staffNameInput = document.getElementById('staff-name-input');
+            if (staffNameInput) staffNameInput.value = localStorage.getItem(STAFF_NAME_KEY) || '';
+            const staffStatus = document.getElementById('staff-identity-status');
+            if (staffStatus) staffStatus.textContent = `Petugas aktif: ${localStorage.getItem(STAFF_NAME_KEY) || 'Belum diatur'}. PIN ${localStorage.getItem(STAFF_PIN_HASH_KEY) ? 'sudah diatur' : 'belum diatur'}.`;
             document.getElementById('modal-profile').classList.remove('hidden');
             const trashSearch = document.getElementById('deleted-items-search');
             if (trashSearch) trashSearch.value = '';
             renderDeletedItemsList();
             renderReceiptHistoryCalendar();
-            renderPriceChangeHistoryCalendar();
-            const staffNameInput = document.getElementById('staff-name-input');
-            if (staffNameInput) staffNameInput.value = localStorage.getItem(STAFF_NAME_KEY) || '';
-            const staffPinInput = document.getElementById('staff-pin-input');
-            if (staffPinInput) staffPinInput.value = '';
-            const staffStatus = document.getElementById('staff-identity-status');
-            if (staffStatus) staffStatus.textContent = localStorage.getItem(STAFF_PIN_HASH_KEY) ? 'Identitas petugas sudah disetel di perangkat ini.' : 'Identitas petugas belum disetel.';
         }
 
         function closeProfileModal() {
             document.getElementById('modal-profile').classList.add('hidden');
-        }
-
-        async function hashStaffPin(pin) {
-            if (!window.crypto?.subtle) throw new Error('Perangkat/browser tidak mendukung penyimpanan PIN aman.');
-            const bytes = new TextEncoder().encode(String(pin));
-            const digest = await crypto.subtle.digest('SHA-256', bytes);
-            return Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2,'0')).join('');
-        }
-
-        async function saveStaffIdentity() {
-            const name = (document.getElementById('staff-name-input')?.value || '').trim();
-            const pin = (document.getElementById('staff-pin-input')?.value || '').trim();
-            if (!name) return showToast('Nama petugas wajib diisi.');
-            if (!/^\\d{4,8}$/.test(pin)) return showToast('PIN harus 4–8 angka.');
-            try {
-                const hash = await hashStaffPin(pin);
-                localStorage.setItem(STAFF_NAME_KEY, name);
-                localStorage.setItem(STAFF_PIN_HASH_KEY, hash);
-                document.getElementById('staff-pin-input').value = '';
-                const status = document.getElementById('staff-identity-status');
-                if (status) status.textContent = `Petugas aktif: ${name}. PIN tersimpan sebagai hash di perangkat ini.`;
-                showToast('Identitas petugas disimpan di perangkat ini.');
-            } catch (err) {
-                showToast(err.message || 'Gagal menyimpan identitas petugas.');
-            }
-        }
-
-        async function verifyStaffPinForPriceChange() {
-            const name = localStorage.getItem(STAFF_NAME_KEY) || '';
-            const savedHash = localStorage.getItem(STAFF_PIN_HASH_KEY) || '';
-            if (!name || !savedHash) {
-                showToast('Atur nama dan PIN petugas terlebih dahulu di Profil.');
-                openProfileModal();
-                return false;
-            }
-            const pin = prompt(`Konfirmasi PIN petugas ${name} untuk mengubah harga:`);
-            if (pin === null) return false;
-            try {
-                const hash = await hashStaffPin(pin);
-                if (hash !== savedHash) {
-                    showToast('PIN petugas salah. Harga tidak diubah.');
-                    return false;
-                }
-                return true;
-            } catch (err) {
-                showToast(err.message || 'PIN tidak dapat diverifikasi.');
-                return false;
-            }
         }
 
         function openAboutAppModal() {
@@ -5341,10 +5277,6 @@
                     firebaseEventSource.close();
                     firebaseEventSource = null;
                 }
-                if (firebasePriceHistorySource) {
-                    firebasePriceHistorySource.close();
-                    firebasePriceHistorySource = null;
-                }
                 updateSyncStatusIndicator();
                 closeOnlineSyncModal();
                 showToast('Mode Offline Saja aktif. Link Firebase tetap tersimpan permanen.');
@@ -5546,65 +5478,14 @@
             }
         }
 
-        async function publishOnlinePriceChange(change) {
-            if (!firebaseDbUrl || isOfflineOnlyMode || !navigator.onLine) {
-                showToast('Harga berubah lokal, tetapi riwayat online belum terkirim karena koneksi offline.');
-                return;
-            }
-            try {
-                const response = await fetch(`${firebaseDbUrl}/wm_price_change_history.json`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(change)
-                });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            } catch (err) {
-                showToast('Riwayat harga gagal dikirim ke Firebase. Periksa koneksi/aturan database.');
-            }
-        }
-
-        function connectFirebasePriceHistoryStream(dbUrl) {
-            if (!dbUrl || isOfflineOnlyMode || typeof EventSource === 'undefined') return;
-            if (firebasePriceHistorySource) {
-                firebasePriceHistorySource.close();
-                firebasePriceHistorySource = null;
-            }
-            try {
-                firebasePriceHistorySource = new EventSource(`${dbUrl}/wm_price_change_history.json`);
-                const applyRemote = event => {
-                    try {
-                        const msg = JSON.parse(event.data);
-                        if (!msg) return;
-                        const incoming = [];
-                        if (msg.path === '/' && msg.data && typeof msg.data === 'object') {
-                            Object.entries(msg.data).forEach(([key,value]) => { if (value) incoming.push({ ...value, id: value.id || key }); });
-                        } else if (msg.path && msg.path.length > 1) {
-                            const key = decodeURIComponent(msg.path.replace(/^\\//,''));
-                            if (msg.data === null) onlinePriceChangeHistory = onlinePriceChangeHistory.filter(x => x.id !== key);
-                            else incoming.push({ ...msg.data, id: msg.data.id || key });
-                        }
-                        incoming.forEach(entry => {
-                            const idx = onlinePriceChangeHistory.findIndex(x => String(x.id) === String(entry.id));
-                            if (idx >= 0) onlinePriceChangeHistory[idx] = entry;
-                            else onlinePriceChangeHistory.push(entry);
-                        });
-                        if (onlinePriceChangeHistory.length > 3000) onlinePriceChangeHistory = onlinePriceChangeHistory.slice(-3000);
-                        renderPriceChangeHistoryCalendar();
-                    } catch (e) {}
-                };
-                firebasePriceHistorySource.addEventListener('put', applyRemote);
-                firebasePriceHistorySource.addEventListener('patch', applyRemote);
-            } catch (e) {}
-        }
-
         function connectFirebaseRealtimeStream(dbUrl) {
             if (!dbUrl || isOfflineOnlyMode || typeof EventSource === 'undefined') return;
+            connectFirebasePriceHistoryStream(dbUrl);
             if (firebaseEventSource) {
                 firebaseEventSource.close();
                 firebaseEventSource = null;
             }
 
-            connectFirebasePriceHistoryStream(dbUrl);
             try {
                 firebaseEventSource = new EventSource(`${dbUrl}/wm_catalog_items.json`);
 
