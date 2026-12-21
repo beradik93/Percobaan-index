@@ -2478,10 +2478,30 @@
             lines.push('------------------------');
             lines.push(`*TOTAL STRUK: ${formatRupiah(batch.amount)}*`);
             lines.push('Terima kasih.');
-            // Kode nominal khusus agar struk individual bisa digabung di HP penerima.
+            // Kode nominal untuk kompatibilitas, ditambah payload detail agar
+            // HP penerima memperoleh semua produk dan bisa mengedit struknya.
             lines.push('');
             lines.push('Kode gabung :');
             lines.push(String(Math.round(Number(batch.amount) || 0)));
+            const transferPayload = {
+                version: 1,
+                type: 'APLUSAN_RECEIPT',
+                label: String(batch.label || 'Struk Barang').replace(/^Struk\s*#\d+\s*[-–:]?\s*/i, '').trim() || 'Struk Barang',
+                amount: Math.round(Number(batch.amount) || 0),
+                itemCount: items.length,
+                itemsSnapshot: items.map(item => ({
+                    productId: item.productId || null,
+                    productCode: item.productCode || '',
+                    name: String(item.name || 'Produk'),
+                    category: String(item.category || ''),
+                    unit: String(item.unit || 'pcs'),
+                    qty: Number(item.qty) || 0,
+                    costPrice: Number(item.costPrice) || 0,
+                    subtotal: Number.isFinite(Number(item.subtotal)) ? Number(item.subtotal) : Math.round((Number(item.qty) || 0) * (Number(item.costPrice) || 0))
+                })),
+                sentAt: new Date().toISOString()
+            };
+            lines.push('APLUSAN_RECEIPT_JSON:' + encodeURIComponent(JSON.stringify(transferPayload)));
             const receiptText = lines.join('\n');
 
             // Catat di HP pengirim juga bahwa batch ini dibagikan ke teman.
@@ -3593,9 +3613,38 @@
 
             let detectedLabel = '';
             let detectedAmount = 0;
+            let transferredItems = [];
+            let transferPayload = null;
+
+            const payloadMatch = raw.match(/APLUSAN_RECEIPT_JSON:([^\s]+)/i);
+            if (payloadMatch) {
+                try {
+                    const parsedPayload = JSON.parse(decodeURIComponent(payloadMatch[1]));
+                    if (parsedPayload && parsedPayload.type === 'APLUSAN_RECEIPT' && parsedPayload.version === 1) {
+                        transferPayload = parsedPayload;
+                        detectedLabel = String(parsedPayload.label || '').trim();
+                        detectedAmount = Math.max(0, Math.round(Number(parsedPayload.amount) || 0));
+                        transferredItems = Array.isArray(parsedPayload.itemsSnapshot) ? parsedPayload.itemsSnapshot.map(item => ({
+                            productId: item.productId || null,
+                            productCode: String(item.productCode || ''),
+                            name: String(item.name || 'Produk'),
+                            category: String(item.category || ''),
+                            unit: String(item.unit || 'pcs'),
+                            qty: Number(item.qty) || 0,
+                            costPrice: Number(item.costPrice) || 0,
+                            subtotal: Number.isFinite(Number(item.subtotal)) ? Number(item.subtotal) : Math.round((Number(item.qty) || 0) * (Number(item.costPrice) || 0))
+                        })) : [];
+                    }
+                } catch (e) {
+                    transferPayload = null;
+                    transferredItems = [];
+                }
+            }
 
             const legacyMatch = raw.match(/STRUK_WM\|([^|\n]+)\|(\d+)/i);
-            if (legacyMatch) {
+            if (transferPayload) {
+                // Payload terstruktur menjadi sumber utama label, nominal, dan detail produk.
+            } else if (legacyMatch) {
                 detectedLabel = legacyMatch[1].trim();
                 detectedAmount = parseInt(legacyMatch[2], 10) || 0;
             } else {
@@ -3635,11 +3684,12 @@
                 id: 'batch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 label: finalLabel,
                 amount: detectedAmount,
-                itemCount: 0,
-                itemsSnapshot: [],
+                itemCount: transferredItems.length,
+                itemsSnapshot: transferredItems,
                 time: timeStr,
                 source: 'friend-merge',
-                historyLabel: receivedHistoryLabel
+                historyLabel: receivedHistoryLabel,
+                receivedFromStructuredShare: !!transferPayload
             };
             appState.batches.push(importedBatch);
             saveImportedFriendReceiptHistory(importedBatch, raw);
@@ -3648,7 +3698,9 @@
             closeMergeFriendModal();
             renderBatchesList();
             updateSummaryUI();
-            showToast(`Berhasil gabung ${finalLabel} (${formatRupiah(detectedAmount)})!`);
+            showToast(transferPayload
+                ? `Berhasil menerima ${finalLabel}: ${transferredItems.length} produk, ${formatRupiah(detectedAmount)}. Bisa diedit di Total Struk.`
+                : `Berhasil gabung ${finalLabel} (${formatRupiah(detectedAmount)}). Detail produk tidak tersedia pada kode lama.`);
         }
 
         function handleManualMergeSubmit(e) {
