@@ -898,20 +898,22 @@
                     <div id="receipt-history-selected-label" class="text-xs font-extrabold text-slate-800">Pilih tanggal pada kalender</div>
                     <div id="receipt-history-list" class="space-y-2"></div>
                 </div>
-                <div class="rounded-2xl border border-indigo-200 bg-indigo-50 p-3 space-y-2.5">
+                <div id="staff-identity-section" class="rounded-2xl border border-indigo-200 bg-indigo-50 p-3 space-y-2.5">
                     <div>
-                        <h4 class="text-sm font-extrabold text-indigo-950">👤 Identitas Petugas & PIN</h4>
-                        <p class="text-[10px] text-indigo-800">Nama petugas akan ikut tercatat pada riwayat perubahan harga di perangkat yang memakai database Firebase sama.</p>
+                        <h4 class="text-sm font-extrabold text-indigo-950">👤 Identitas Petugas</h4>
+                        <p class="text-[10px] text-indigo-800">Nama wajib diisi. Nama ini dicatat saat menambah produk dan mengganti harga, termasuk dari perangkat yang memakai Firebase yang sama.</p>
                     </div>
-                    <label class="block text-[10px] font-bold text-indigo-900">Nama petugas aktif</label>
+                    <label class="block text-[10px] font-bold text-indigo-900">Nama petugas aktif *</label>
                     <input id="staff-name-input" type="text" maxlength="40" placeholder="Mis: Ahmad / Budi" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold">
-                    <div class="grid grid-cols-2 gap-2">
-                        <div><label class="block text-[10px] font-bold text-indigo-900 mb-1">PIN baru (4–8 angka)</label><input id="staff-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs"></div>
-                        <div><label class="block text-[10px] font-bold text-indigo-900 mb-1">Ulangi PIN</label><input id="staff-pin-confirm-input" type="password" inputmode="numeric" maxlength="8" placeholder="Ulangi PIN" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs"></div>
+                    <p id="staff-identity-status" class="text-[10px] text-indigo-800">Identitas belum diatur.</p>
+                    <button type="button" onclick="saveStaffIdentity()" class="w-full rounded-xl bg-indigo-700 px-3 py-2.5 text-xs font-extrabold text-white">Simpan Nama Petugas</button>
+                </div>
+                <div id="staff-price-history-section" class="rounded-2xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div><h4 class="text-sm font-extrabold text-amber-950">🕘 Riwayat Tambah Produk & Ganti Harga</h4><p class="text-[10px] text-amber-800">Nama petugas, produk, harga, tanggal, dan waktu.</p></div>
+                        <button type="button" onclick="renderStaffPriceHistory()" class="rounded-lg bg-white border border-amber-200 px-2 py-1 text-[10px] font-bold text-amber-900">Muat ulang</button>
                     </div>
-                    <p id="staff-identity-status" class="text-[10px] text-indigo-800">PIN digunakan untuk konfirmasi perubahan harga melalui menu Edit Produk.</p>
-                    <button type="button" onclick="saveStaffIdentity()" class="w-full rounded-xl bg-indigo-700 px-3 py-2.5 text-xs font-extrabold text-white">Simpan Identitas & PIN</button>
-                    <p class="text-[9px] leading-relaxed text-indigo-700">Catatan: identitas dan PIN tersimpan per perangkat. Ini pengunci operasional sederhana, bukan autentikasi akun Firebase.</p>
+                    <div id="staff-price-history-list" class="space-y-2"><p class="text-[10px] text-amber-800">Belum ada riwayat.</p></div>
                 </div>
                 <div class="rounded-2xl border border-rose-200 bg-rose-50 p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
@@ -1516,7 +1518,8 @@
         const FIREBASE_OFFLINE_ONLY_KEY = 'aplusan_wm_firebase_offline_only_v1';
         const FIREBASE_PENDING_QUEUE_KEY = 'aplusan_wm_firebase_pending_queue_v1';
         const STAFF_NAME_KEY = 'aplusan_wm_staff_name_v1';
-        const STAFF_PIN_HASH_KEY = 'aplusan_wm_staff_pin_hash_v1';
+        const STAFF_AUDIT_KEY = 'aplusan_wm_staff_audit_v1';
+        let pendingStaffAction = '';
         let firebasePriceHistorySource = null;
         let onlinePriceChangeHistory = [];
         let currentStaffName = localStorage.getItem(STAFF_NAME_KEY) || '';
@@ -2057,6 +2060,23 @@
                 : `ph_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
         }
 
+        function getStaffAuditHistory() {
+            try { return JSON.parse(localStorage.getItem(STAFF_AUDIT_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function saveStaffAuditEvent(entry) {
+            const rows = getStaffAuditHistory();
+            rows.unshift(entry);
+            localStorage.setItem(STAFF_AUDIT_KEY, JSON.stringify(rows.slice(0, 500)));
+            const idx = onlinePriceChangeHistory.findIndex(x => x.id === entry.id);
+            if (idx < 0) onlinePriceChangeHistory.unshift(entry);
+            publishPriceChangeEvent(entry);
+            renderStaffPriceHistory();
+        }
+        function recordProductAdded(item) {
+            if (!item) return;
+            const at = Date.now();
+            saveStaffAuditEvent({ id: makePriceEventId(), eventType: 'product_added', itemId: String(item.id), itemName: String(item.name || ''), oldPrice: null, newPrice: Number(item.costPrice) || 0, at, note: 'Produk ditambahkan', actor: currentStaffName || localStorage.getItem(STAFF_NAME_KEY) || 'Petugas' });
+        }
         function recordItemPriceChange(item, newPrice, note = 'Edit produk') {
             if (!item) return;
             ensureItemPriceMetadata(item);
@@ -2065,17 +2085,21 @@
             if (oldPrice !== nextPrice) {
                 const at = Date.now();
                 const eventId = makePriceEventId();
-                const actor = currentStaffName || localStorage.getItem(STAFF_NAME_KEY) || 'Petugas belum diatur';
+                const actor = currentStaffName || localStorage.getItem(STAFF_NAME_KEY) || 'Petugas';
                 item.priceHistory.push({ price: oldPrice, at, note: 'Harga sebelumnya', eventId, actor });
                 item.priceHistory.push({ price: nextPrice, at: at + 1, note, eventId, actor });
                 if (item.priceHistory.length > 40) item.priceHistory = item.priceHistory.slice(-40);
-                publishPriceChangeEvent({
-                    id: eventId, itemId: String(item.id || buatKodeProdukUnik(item.name)),
-                    itemName: String(item.name || ''), oldPrice, newPrice: nextPrice,
-                    at, note: String(note || 'Perubahan harga'), actor
-                });
+                saveStaffAuditEvent({ id: eventId, eventType: 'price_changed', itemId: String(item.id || buatKodeProdukUnik(item.name)), itemName: String(item.name || ''), oldPrice, newPrice: nextPrice, at, note: String(note || 'Perubahan harga'), actor });
             }
             item.updatedAt = Date.now();
+        }
+        function renderStaffPriceHistory() {
+            const el = document.getElementById('staff-price-history-list');
+            if (!el) return;
+            const all = new Map();
+            [...getStaffAuditHistory(), ...onlinePriceChangeHistory].forEach(x => { if (x && x.id) all.set(x.id, x); });
+            const rows = [...all.values()].sort((a,b) => (Number(b.at)||0) - (Number(a.at)||0)).slice(0, 100);
+            el.innerHTML = rows.length ? rows.map(x => `<div class="rounded-lg border border-amber-100 bg-white p-2"><div class="flex justify-between gap-2"><b class="text-[11px] text-slate-800">${escapeHtml(x.itemName || 'Produk')}</b><span class="text-[9px] text-amber-700">${x.eventType === 'product_added' ? 'Produk baru' : 'Ganti harga'}</span></div><p class="text-[10px] text-slate-600">${escapeHtml(x.actor || 'Petugas')} · ${escapeHtml(getArchiveDateLabel(x.at))}</p><p class="text-[10px] font-bold text-emerald-800">${x.eventType === 'product_added' ? 'Harga awal: ' : `${formatRupiah(Number(x.oldPrice)||0)} → `}${formatRupiah(Number(x.newPrice)||0)}</p></div>`).join('') : '<p class="text-[10px] text-amber-800">Belum ada riwayat tambah produk atau ganti harga.</p>';
         }
 
         function renderItemPriceHistory(item) {
@@ -2116,52 +2140,43 @@
             `;
         }
 
-        async function sha256Text(value) {
-            const data = new TextEncoder().encode(String(value));
-            const digest = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        function showStaffIdentityRequired(action) {
+            pendingStaffAction = action || '';
+            const addModal = document.getElementById('modal-add-item');
+            const editModal = document.getElementById('modal-edit-item');
+            if (addModal) addModal.classList.add('hidden');
+            if (editModal) editModal.classList.add('hidden');
+            openProfileModal();
+            showToast('Nama identitas petugas wajib diisi terlebih dahulu.');
+            window.setTimeout(() => {
+                const section = document.getElementById('staff-identity-section');
+                const input = document.getElementById('staff-name-input');
+                section?.scrollIntoView({behavior:'smooth', block:'center'});
+                section?.classList.add('ring-4','ring-indigo-300','ring-offset-2');
+                window.setTimeout(() => section?.classList.remove('ring-4','ring-indigo-300','ring-offset-2'), 2200);
+                input?.focus({preventScroll:true});
+            }, 250);
         }
-
-        async function saveStaffIdentity() {
-            const name = (document.getElementById('staff-name-input')?.value || '').trim();
-            const pin = (document.getElementById('staff-pin-input')?.value || '').trim();
-            const pinConfirm = (document.getElementById('staff-pin-confirm-input')?.value || '').trim();
-            if (!name) { showToast('Nama petugas wajib diisi.'); return; }
-            const oldHash = localStorage.getItem(STAFF_PIN_HASH_KEY);
-            if (pin || pinConfirm || !oldHash) {
-                if (!/^\d{4,8}$/.test(pin)) { showToast('PIN harus 4 sampai 8 angka.'); return; }
-                if (pin !== pinConfirm) { showToast('Konfirmasi PIN tidak sama.'); return; }
-                try { localStorage.setItem(STAFF_PIN_HASH_KEY, await sha256Text(pin)); }
-                catch (e) { showToast('Perangkat tidak mendukung penyimpanan PIN aman. Gunakan HTTPS atau APK terbaru.'); return; }
-            }
+        function hasStaffIdentity() { return !!(localStorage.getItem(STAFF_NAME_KEY) || '').trim(); }
+        function saveStaffIdentity() {
+            const name = (document.getElementById('staff-name-input')?.value || '').trim().replace(/\s+/g, ' ');
+            if (!name) { showToast('Nama petugas wajib diisi.'); document.getElementById('staff-name-input')?.focus(); return; }
             currentStaffName = name;
             localStorage.setItem(STAFF_NAME_KEY, name);
-            document.getElementById('staff-pin-input').value = '';
-            document.getElementById('staff-pin-confirm-input').value = '';
             const status = document.getElementById('staff-identity-status');
-            if (status) status.textContent = `Petugas aktif: ${name}. PIN ${localStorage.getItem(STAFF_PIN_HASH_KEY) ? 'sudah diatur' : 'belum diatur'}.`;
-            showToast('Identitas petugas tersimpan di perangkat ini.');
-        }
-
-        async function verifyStaffPin() {
-            const savedHash = localStorage.getItem(STAFF_PIN_HASH_KEY);
-            if (!savedHash) {
-                showToast('Atur nama petugas dan PIN terlebih dahulu di Profil.');
-                openProfileModal();
-                return false;
+            if (status) status.textContent = `Petugas aktif: ${name}. Identitas tersimpan di perangkat ini.`;
+            showToast(`Identitas ${name} berhasil disimpan.`);
+            const resume = pendingStaffAction;
+            pendingStaffAction = '';
+            if (resume) {
+                closeProfileModal();
+                window.setTimeout(() => {
+                    if (resume === 'add') document.getElementById('modal-add-item')?.classList.remove('hidden');
+                    if (resume === 'edit') document.getElementById('modal-edit-item')?.classList.remove('hidden');
+                }, 180);
             }
-            const pin = window.prompt('Masukkan PIN petugas untuk mengubah harga modal:');
-            if (pin === null) return false;
-            try {
-                const valid = await sha256Text(pin.trim()) === savedHash;
-                if (!valid) showToast('PIN petugas salah. Perubahan dibatalkan.');
-                return valid;
-            } catch (e) {
-                showToast('PIN tidak dapat diverifikasi pada perangkat ini.');
-                return false;
-            }
+            renderStaffPriceHistory();
         }
-
         async function publishPriceChangeEvent(entry) {
             if (!firebaseDbUrl || isOfflineOnlyMode || !navigator.onLine || !entry) return;
             try {
@@ -2172,6 +2187,7 @@
                 const idx = onlinePriceChangeHistory.findIndex(x => x.id === entry.id);
                 if (idx < 0) onlinePriceChangeHistory.unshift(entry);
                 renderItemsList();
+                renderStaffPriceHistory();
             } catch (err) {
                 // Riwayat lokal tetap tersimpan meski Firebase sedang tidak tersedia.
                 console.warn('Riwayat harga online belum terkirim:', err);
@@ -2187,6 +2203,7 @@
                 if (data && typeof data === 'object') {
                     onlinePriceChangeHistory = Object.values(data).filter(x => x && x.id);
                     renderItemsList();
+                    renderStaffPriceHistory();
                 }
             } catch (e) { /* katalog tetap berfungsi jika riwayat online gagal */ }
         }
@@ -2208,7 +2225,7 @@
                             const i = onlinePriceChangeHistory.findIndex(old => old.id === x.id);
                             if (i < 0) onlinePriceChangeHistory.unshift(x); else onlinePriceChangeHistory[i] = x;
                         });
-                        if (incoming.length) renderItemsList();
+                        if (incoming.length) { renderItemsList(); renderStaffPriceHistory(); }
                     } catch (e) {}
                 };
                 firebasePriceHistorySource.addEventListener('put', mergeEvent);
@@ -3023,6 +3040,7 @@
 
         function handleAddItemSubmit(e) {
             e.preventDefault();
+            if (!hasStaffIdentity()) { showStaffIdentityRequired('add'); return; }
             const rawName = document.getElementById('add-name').value.trim().replace(/\s+/g, ' ');
             const category = document.getElementById('add-category').value;
             const unit = document.getElementById('add-unit').value;
@@ -3078,10 +3096,11 @@
                 qty,
                 createdAt: Date.now(),
                 updatedAt: Date.now(),
-                priceHistory: [{ price: costPrice, at: Date.now(), note: 'Produk ditambahkan' }]
+                priceHistory: [{ price: costPrice, at: Date.now(), note: 'Produk ditambahkan', actor: currentStaffName }]
             };
 
             appState.items.unshift(newItem);
+            recordProductAdded(newItem);
 
             saveState();
             syncCatalogItemToFirebase(newItem);
@@ -3111,8 +3130,9 @@
             document.getElementById('modal-edit-item').classList.add('hidden');
         }
 
-        async function handleEditItemSubmit(e) {
+        function handleEditItemSubmit(e) {
             e.preventDefault();
+            if (!hasStaffIdentity()) { showStaffIdentityRequired('edit'); return; }
             const id = document.getElementById('edit-item-id').value;
             const item = appState.items.find(i => i.id === id);
             if (!item) return;
@@ -3127,9 +3147,6 @@
                 return;
             }
 
-            if (Number(item.costPrice) !== Number(costPrice)) {
-                if (!(await verifyStaffPin())) return;
-            }
             recordItemPriceChange(item, costPrice, 'Harga diubah melalui menu Edit');
             item.kode = buatKodeProdukUnik(name);
             item.name = name;
@@ -3640,13 +3657,15 @@
             document.getElementById('prof-shift-to').value = appState.shiftTo || '';
             const staffNameInput = document.getElementById('staff-name-input');
             if (staffNameInput) staffNameInput.value = localStorage.getItem(STAFF_NAME_KEY) || '';
+            currentStaffName = localStorage.getItem(STAFF_NAME_KEY) || '';
             const staffStatus = document.getElementById('staff-identity-status');
-            if (staffStatus) staffStatus.textContent = `Petugas aktif: ${localStorage.getItem(STAFF_NAME_KEY) || 'Belum diatur'}. PIN ${localStorage.getItem(STAFF_PIN_HASH_KEY) ? 'sudah diatur' : 'belum diatur'}.`;
+            if (staffStatus) staffStatus.textContent = currentStaffName ? `Petugas aktif: ${currentStaffName}. Identitas tersimpan di perangkat ini.` : 'Nama petugas belum diatur. Wajib isi sebelum menambah produk atau mengganti harga.';
             document.getElementById('modal-profile').classList.remove('hidden');
             const trashSearch = document.getElementById('deleted-items-search');
             if (trashSearch) trashSearch.value = '';
             renderDeletedItemsList();
             renderReceiptHistoryCalendar();
+            renderStaffPriceHistory();
         }
 
         function closeProfileModal() {
